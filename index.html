@@ -1,0 +1,2242 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA para Administradores | Curso Completo</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --gold: #ffe082;
+            --gold-glow: rgba(255, 224, 130, 0.6);
+            --cyan: #00f5ff;
+            --purple: #b794f4;
+            --emerald: #34d399;
+            --amber: #f59e0b;
+            --bg-dark: #0a0a0f;
+            --bg-card: #11111a;
+            --border-glow: 0 0 20px rgba(255, 224, 130, 0.3);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; scroll-behavior: smooth; }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            background: var(--bg-dark);
+            color: #e2e8f0;
+            line-height: 1.7;
+            overflow-x: hidden;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(183, 148, 244, 0.1) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(0, 245, 255, 0.1) 0%, transparent 50%),
+                linear-gradient(135deg, #0a0a0f 0%, #1a1a2e 100%);
+        }
+
+        /* Animaciones */
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-20px); } }
+        @keyframes pulse-glow { 0%, 100% { box-shadow: var(--border-glow); } 50% { box-shadow: 0 0 40px rgba(255, 224, 130, 0.6); } }
+        @keyframes scanline { 0% { transform: translateY(-100%); } 100% { transform: translateY(1000%); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Tipografía */
+        h1, h2, h3, .orbitron { font-family: 'Orbitron', sans-serif; text-transform: uppercase; letter-spacing: 2px; }
+        h1 {
+            font-size: clamp(1.8rem, 5vw, 3rem);
+            background: linear-gradient(135deg, var(--gold), var(--cyan), var(--purple));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            animation: pulse-glow 3s infinite; text-shadow: 0 0 30px rgba(255, 224, 130, 0.3);
+        }
+        h2 { font-size: clamp(1.4rem, 4vw, 2rem); color: var(--gold); border-left: 4px solid var(--gold); padding-left: 1rem; margin: 2rem 0 1rem; }
+        h3 { color: var(--cyan); margin: 1.5rem 0 0.8rem; }
+
+        /* Cards */
+        .cyber-card {
+            background: var(--bg-card); border: 1px solid rgba(255, 224, 130, 0.2);
+            border-radius: 1rem; padding: 1.5rem; margin: 1rem 0; position: relative;
+            overflow: hidden; transition: all 0.3s ease; animation: fadeIn 0.5s ease;
+        }
+        .cyber-card::before {
+            content: ''; position: absolute; top: 0; left: -100%; width: 100%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 224, 130, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        .cyber-card:hover::before { left: 100%; }
+        .cyber-card:hover { border-color: var(--gold); transform: translateY(-3px); box-shadow: var(--border-glow); }
+
+        /* Listas y elementos */
+        .cyber-list { list-style: none; padding-left: 0; }
+        .cyber-list li { padding: 0.5rem 0 0.5rem 2rem; position: relative; border-left: 2px solid rgba(255, 224, 130, 0.3); margin: 0.5rem 0; }
+        .cyber-list li::before { content: '▸'; position: absolute; left: 0.5rem; color: var(--gold); font-weight: bold; }
+        
+        .cyber-table { width: 100%; border-collapse: collapse; margin: 1rem 0; background: var(--bg-card); border-radius: 0.5rem; overflow: hidden; }
+        .cyber-table th { background: linear-gradient(135deg, var(--gold), #f59e0b); color: #000; padding: 1rem; font-family: 'Orbitron', sans-serif; font-size: 0.9rem; }
+        .cyber-table td { padding: 0.8rem 1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.1); }
+        .cyber-table tr:hover { background: rgba(255, 224, 130, 0.1); }
+
+        .badge { display: inline-block; padding: 0.3rem 0.8rem; border-radius: 2rem; font-size: 0.75rem; font-weight: bold; text-transform: uppercase; margin: 0.2rem; }
+        .badge-gold { background: var(--gold); color: #000; }
+        .badge-cyan { background: var(--cyan); color: #000; }
+        .badge-purple { background: var(--purple); color: #000; }
+        .badge-outline { background: transparent; border: 1px solid var(--gold); color: var(--gold); }
+
+        .prompt-box {
+            background: linear-gradient(135deg, #1a1a2e, #16213e); border-left: 4px solid var(--cyan);
+            padding: 1rem 1.5rem; margin: 1rem 0; border-radius: 0 0.5rem 0.5rem 0;
+            font-family: 'Courier New', monospace; font-size: 0.9rem;
+        }
+        .prompt-box strong { color: var(--gold); }
+
+        .myth-reality { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin: 1rem 0; }
+        .myth { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 0.5rem; padding: 1rem; }
+        .reality { background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.3); border-radius: 0.5rem; padding: 1rem; }
+        .myth::before { content: '❌ MITO: '; color: #ef4444; font-weight: bold; }
+        .reality::before { content: '✅ REALIDAD: '; color: #22c55e; font-weight: bold; }
+
+        .android-img {
+            width: 100%; max-width: 400px; border-radius: 1rem; border: 2px solid var(--gold);
+            box-shadow: var(--border-glow); animation: float 6s ease-in-out infinite;
+            margin: 1rem auto; display: block;
+        }
+        .team-img { display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; margin: 1.5rem 0; }
+        .team-img img {
+            width: 120px; height: 120px; border-radius: 50%; border: 3px solid var(--gold);
+            object-fit: cover; transition: transform 0.3s;
+        }
+        .team-img img:hover { transform: scale(1.1); }
+
+        .cyber-btn {
+            background: linear-gradient(135deg, var(--gold), #f59e0b); color: #000; border: none;
+            padding: 0.8rem 2rem; border-radius: 2rem; font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem; font-weight: bold; cursor: pointer; transition: all 0.3s;
+            text-transform: uppercase; margin: 0.5rem;
+        }
+        .cyber-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(255, 224, 130, 0.4); }
+        .cyber-btn-outline { background: transparent; border: 2px solid var(--gold); color: var(--gold); }
+
+        /* Chatbot */
+        #chat-window { 
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            transform: translateY(30px) scale(0.95); opacity: 0; pointer-events: none;
+            position: fixed; bottom: 120px; right: 30px; z-index: 10001;
+            max-height: 80vh; display: flex; flex-direction: column;
+        }
+        #chat-window.active { transform: translateY(0) scale(1); opacity: 1; pointer-events: auto; }
+
+        .bot-trigger {
+            position: fixed; bottom: 30px; right: 30px; width: 75px; height: 75px;
+            border-radius: 50%; border: none; cursor: pointer; z-index: 10000;
+            animation: pulse-gold 2s infinite; padding: 0; overflow: hidden; background: transparent;
+        }
+        .bot-trigger img {
+            width: 100%; height: 100%; object-fit: cover; border: 3px solid var(--gold);
+            border-radius: 50%; box-shadow: 0 0 20px var(--gold-glow);
+        }
+        @keyframes pulse-gold {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 var(--gold-glow); }
+            70% { transform: scale(1); box-shadow: 0 0 0 20px rgba(255, 224, 130, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 var(--gold-glow); }
+        }
+
+        #chat-content::-webkit-scrollbar { width: 4px; }
+        #chat-content::-webkit-scrollbar-thumb { background: rgba(255, 224, 130, 0.3); border-radius: 10px; }
+
+        .chat-msg-bot {
+            background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 224, 130, 0.2);
+            color: #e2e8f0; padding: 0.8rem 1rem; border-radius: 1rem 1rem 1rem 0.25rem;
+            margin: 0.5rem 0; font-size: 0.85rem; line-height: 1.5;
+        }
+        .chat-msg-user {
+            background: var(--gold); color: #000; padding: 0.8rem 1rem;
+            border-radius: 1rem 1rem 0.25rem 1rem; margin: 0.5rem 0;
+            margin-left: auto; max-width: 85%; font-size: 0.85rem; font-weight: 500;
+        }
+        .chat-options button {
+            display: block; width: 100%; text-align: left; padding: 0.6rem 1rem;
+            margin: 0.3rem 0; background: rgba(255, 224, 130, 0.1); border: 1px solid var(--gold);
+            border-radius: 0.5rem; color: var(--gold); cursor: pointer; transition: all 0.2s;
+            font-size: 0.8rem;
+        }
+        .chat-options button:hover { background: var(--gold); color: #000; }
+
+        /* Header y Navegación */
+        .course-header {
+            text-align: center; padding: 3rem 1rem 2rem; position: relative; overflow: hidden;
+        }
+        .course-header::after {
+            content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+            width: 300px; height: 3px; background: linear-gradient(90deg, transparent, var(--gold), transparent);
+        }
+        .course-badge {
+            display: inline-block; background: var(--gold); color: #000; padding: 0.4rem 1.2rem;
+            border-radius: 2rem; font-family: 'Orbitron', sans-serif; font-size: 0.9rem;
+            font-weight: bold; margin-bottom: 1rem;
+        }
+
+        .nav-units {
+            display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap;
+            padding: 1rem; background: rgba(17, 17, 26, 0.8); position: sticky; top: 0; z-index: 1000;
+            border-bottom: 1px solid rgba(255, 224, 130, 0.2); backdrop-filter: blur(10px);
+        }
+        .nav-btn {
+            padding: 0.6rem 1.2rem; border: 1px solid rgba(255, 224, 130, 0.3);
+            background: transparent; color: var(--gold); border-radius: 2rem;
+            cursor: pointer; transition: all 0.3s; font-family: 'Rajdhani', sans-serif;
+            font-weight: 500; font-size: 0.9rem;
+        }
+        .nav-btn:hover, .nav-btn.active { background: var(--gold); color: #000; }
+
+        .unit-section { display: none; padding: 1rem; animation: fadeIn 0.5s ease; }
+        .unit-section.active { display: block; }
+
+        .unit-header {
+            text-align: center; padding: 2rem 1rem; border-bottom: 2px solid rgba(255, 224, 130, 0.2); margin-bottom: 2rem;
+        }
+        .unit-header .unit-badge {
+            display: inline-block; background: var(--gold); color: #000; padding: 0.3rem 1rem;
+            border-radius: 2rem; font-family: 'Orbitron', sans-serif; font-size: 0.8rem;
+            font-weight: bold; margin-bottom: 1rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            #chat-window { right: 10px; left: 10px; width: auto; bottom: 100px; }
+            .bot-trigger { width: 60px; height: 60px; bottom: 15px; right: 15px; }
+            .nav-units { flex-direction: column; align-items: center; }
+            .nav-btn { width: 90%; }
+        }
+
+        /* Scanline effect */
+        .scanline {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;
+            background: linear-gradient(transparent 50%, rgba(0, 0, 0, 0.1) 51%);
+            background-size: 100% 4px; z-index: 9999; opacity: 0.3;
+        }
+
+        /* Progress bar */
+        .progress-container {
+            position: fixed; top: 0; left: 0; width: 100%; height: 4px;
+            background: rgba(255, 255, 255, 0.1); z-index: 10000;
+        }
+        .progress-bar {
+            height: 100%; background: linear-gradient(90deg, var(--gold), var(--cyan));
+            width: 0%; transition: width 0.3s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="scanline"></div>
+    <div class="progress-container"><div class="progress-bar" id="progressBar"></div></div>
+    
+    <!-- Header del Curso -->
+    <header class="course-header">
+        <span class="course-badge">CURSO COMPLETO • 4 UNIDADES</span>
+        <h1>IA para Administradores</h1>
+        <p class="text-slate-400 mt-3 text-lg">Domina las herramientas de Inteligencia Artificial más potentes para revolucionar tu trabajo administrativo</p>
+        <div class="mt-4 flex justify-center gap-2 flex-wrap">
+            <span class="badge badge-gold">📚 4 Semanas</span>
+            <span class="badge badge-cyan">🌐 100% Online</span>
+            <span class="badge badge-purple">🤖 IA Generativa</span>
+            <span class="badge badge-outline">✅ Certificado</span>
+        </div>
+    </header>
+
+    <!-- Navegación de Unidades -->
+    <nav class="nav-units">
+        <button class="nav-btn active" onclick="showUnit(1)">📖 Unidad 1: Fundamentos</button>
+        <button class="nav-btn" onclick="showUnit(2)">⚡ Unidad 2: Automatización</button>
+        <button class="nav-btn" onclick="showUnit(3)">🎯 Unidad 3: Decisiones</button>
+        <button class="nav-btn" onclick="showUnit(4)">🚀 Unidad 4: Integración</button>
+    </nav>
+
+    <!-- Contenido Principal -->
+    <main class="max-w-6xl mx-auto px-4 pb-20">
+        
+        <!-- UNIDAD 1 -->
+        <section id="unit1" class="unit-section active">
+            <div class="unit-header">
+                <span class="unit-badge">UNIDAD 1 DE 4</span>
+                <h2>Fundamentos de IA para Administración</h2>
+                <p class="text-slate-400">Comprende qué es la IA y cómo se aplica en administración</p>
+            </div>
+
+            <!-- Objetivos -->
+            <section class="cyber-card">
+                <h3><i class="fas fa-bullseye text-gold mr-2"></i>🎯 Objetivos de la Unidad</h3>
+                <ul class="cyber-list">
+                    <li>Comprender qué es la IA y cómo se aplica en administración</li>
+                    <li>Identificar oportunidades de automatización en tu trabajo</li>
+                    <li>Conocer las principales herramientas de IA para administradores</li>
+                    <li>Configurar tu primer asistente de IA</li>
+                </ul>
+            </section>
+
+            <!-- LECCIÓN 1.1 -->
+            <section class="cyber-card">
+                <h3>📖 LECCIÓN 1.1: ¿Qué es la IA y por qué los administradores la necesitan?</h3>
+                
+                <div class="myth-reality">
+                    <div class="myth">"La IA reemplazará a los administradores"</div>
+                    <div class="reality">La IA potencia a los administradores para hacer más en menos tiempo</div>
+                    <div class="myth">"Necesitas ser programador para usar IA"</div>
+                    <div class="reality">Las herramientas modernas son tan fáciles como usar WhatsApp</div>
+                </div>
+
+                <h4>¿Qué es la Inteligencia Artificial?</h4>
+                <p>La IA es la capacidad de las máquinas para realizar tareas que normalmente requieren inteligencia humana: escribir, analizar, decidir, planificar y aprender.</p>
+
+                <h4>Tipos de IA para Administradores:</h4>
+                <ul class="cyber-list">
+                    <li><strong>IA Generativa:</strong> Crea contenido (ChatGPT, Claude, Gemini)</li>
+                    <li><strong>IA de Análisis:</strong> Procesa datos y genera insights</li>
+                    <li><strong>IA de Automatización:</strong> Ejecuta tareas repetitivas</li>
+                    <li><strong>IA Conversacional:</strong> Chatbots y asistentes virtuales</li>
+                </ul>
+
+                <h4>¿Por qué los administradores necesitan IA?</h4>
+                <ul class="cyber-list">
+                    <li>📉 Reducción de tareas repetitivas en un <strong>70%</strong></li>
+                    <li>⚡ Velocidad <strong>10x</strong> en creación de documentos</li>
+                    <li>🔍 Análisis de datos en segundos vs. horas</li>
+                    <li>🕐 Disponibilidad <strong>24/7</strong> para consultas</li>
+                    <li>✅ Cero errores en cálculos y procesamiento</li>
+                </ul>
+
+                <h4>Casos de Uso Reales:</h4>
+                <ul class="cyber-list">
+                    <li>Redacción automática de correos y memorandos</li>
+                    <li>Análisis de hojas de cálculo con lenguaje natural</li>
+                    <li>Programación inteligente de reuniones</li>
+                    <li>Generación de reportes ejecutivos</li>
+                    <li>Transcripción y resumen de reuniones</li>
+                </ul>
+
+                <div class="prompt-box">
+                    <strong>💡 Actividad Práctica:</strong> Reflexiona: ¿Qué tarea administrativa repetitiva te gustaría automatizar primero?
+                </div>
+            </section>
+
+            <!-- LECCIÓN 1.2 -->
+            <section class="cyber-card">
+                <h3>📖 LECCIÓN 1.2: Herramientas de IA Esenciales para Administradores</h3>
+                
+                <h4>1. Asistentes de IA Generativa</h4>
+                <ul class="cyber-list">
+                    <li><strong>ChatGPT (OpenAI):</strong> El más versátil para redacción y análisis</li>
+                    <li><strong>Claude (Anthropic):</strong> Excelente para documentos largos y análisis</li>
+                    <li><strong>Gemini (Google):</strong> Integrado con Google Workspace</li>
+                    <li><strong>Microsoft Copilot:</strong> Potencia Office 365</li>
+                </ul>
+
+                <h4>2. IA para Gestión de Correos</h4>
+                <ul class="cyber-list">
+                    <li>Gmail con Gemini: Respuestas inteligentes y resúmenes</li>
+                    <li>Superhuman: Triaje automático de correos</li>
+                    <li>SaneBox: Organización inteligente de bandejas</li>
+                </ul>
+
+                <h4>3. IA para Reuniones</h4>
+                <ul class="cyber-list">
+                    <li>Otter.ai: Transcripción en tiempo real</li>
+                    <li>Fireflies.ai: Notas automáticas de reuniones</li>
+                    <li>Grain: Grabación y resumen de videollamadas</li>
+                </ul>
+
+                <h4>4. IA para Documentos</h4>
+                <ul class="cyber-list">
+                    <li>Notion AI: Generación de documentos colaborativos</li>
+                    <li>Jasper: Redacción profesional automatizada</li>
+                    <li>Grammarly: Corrección y mejora de escritura</li>
+                </ul>
+
+                <h4>5. IA para Datos y Análisis</h4>
+                <ul class="cyber-list">
+                    <li>ChatGPT con Code Interpreter: Análisis de Excel/CSV</li>
+                    <li>Julius AI: Análisis de datos conversacional</li>
+                    <li>Rows.com: Hojas de cálculo con IA integrada</li>
+                </ul>
+
+                <h4>📊 Comparativa: Herramientas Gratuitas vs. Premium</h4>
+                <table class="cyber-table">
+                    <thead><tr><th>Herramienta</th><th>Versión Gratuita</th><th>Versión Premium</th></tr></thead>
+                    <tbody>
+                        <tr><td>ChatGPT</td><td>GPT-3.5, básico</td><td>GPT-4, análisis de archivos</td></tr>
+                        <tr><td>Claude</td><td>Claude Sonnet</td><td>Claude Opus, mayor límite</td></tr>
+                        <tr><td>Gemini</td><td>Acceso básico</td><td>Gemini Advanced</td></tr>
+                        <tr><td>Notion AI</td><td>20 consultas gratis</td><td>Ilimitado</td></tr>
+                    </tbody>
+                </table>
+
+                <div class="prompt-box">
+                    <strong>🎯 Recomendación del Instructor:</strong> Comienza con ChatGPT gratuito + Gemini (si usas Gmail) + Notion AI. Estas 3 herramientas cubren el 90% de necesidades administrativas.
+                </div>
+
+                <div class="prompt-box">
+                    <strong>💡 Actividad Práctica:</strong> Crea una cuenta gratuita en ChatGPT y Notion AI. Guarda los enlaces en tus favoritos.
+                </div>
+            </section>
+
+            <!-- LECCIÓN 1.3 -->
+            <section class="cyber-card">
+                <h3>📖 LECCIÓN 1.3: Tu Primer Prompt: Cómo Hablar con la IA</h3>
+                
+                <h4>La Importancia del Prompt Engineering</h4>
+                <p>Un "prompt" es la instrucción que le das a la IA. La diferencia entre un resultado mediocre y uno excelente está en CÓMO le preguntas.</p>
+
+                <div class="myth-reality">
+                    <div class="myth">"Escribe un correo"</div>
+                    <div class="reality">"Soy administrador de una empresa de logística. Escribe un correo profesional para recordar a los proveedores el vencimiento de facturas del mes. Tono cordial pero firme. Máximo 150 palabras. Incluye línea de asunto."</div>
+                </div>
+
+                <h4>Fórmula de Prompt Perfecto para Administradores:</h4>
+                <ol class="cyber-list">
+                    <li><strong>Define tu rol:</strong> "Soy administrador/a de..."</li>
+                    <li><strong>Describe la tarea:</strong> "Necesito que..."</li>
+                    <li><strong>Especifica el formato:</strong> "En forma de tabla/lista/párrafo..."</li>
+                    <li><strong>Añade restricciones:</strong> "Máximo X palabras, tono Y..."</li>
+                </ol>
+
+                <h4>Ejemplos de Prompts Listos para Usar:</h4>
+                
+                <div class="prompt-box">
+                    <strong>📧 Para Redactar Correos:</strong><br>
+                    [CONTEXTO]+[TAREA]+[FORMATO]+[RESTRICCIONES]<br><br>
+                    <em>"Soy administrador/a de [EMPRESA]. Redacta un correo para [DESTINATARIO] sobre [TEMA]. Tono [FORMAL/INFORMAL]. Incluye saludo, cuerpo de 3 párrafos y despedida profesional. Máximo 200 palabras."</em>
+                </div>
+
+                <div class="prompt-box">
+                    <strong>📄 Para Resumir Documentos:</strong><br>
+                    <em>"Resume el siguiente documento en 5 puntos clave. Cada punto debe tener máximo 2 líneas. Enfócate en acciones específicas y fechas importantes."</em>
+                </div>
+
+                <div class="prompt-box">
+                    <strong>📊 Para Analizar Datos:</strong><br>
+                    <em>"Analiza esta tabla de ventas mensuales. Identifica: 1) Tendencias principales, 2) Meses con mejor desempeño, 3) Recomendaciones de mejora. Presenta en formato de reporte ejecutivo."</em>
+                </div>
+
+                <div class="prompt-box">
+                    <strong>📋 Para Crear Plantillas:</strong><br>
+                    <em>"Crea una plantilla de [DOCUMENTO] que incluya: [SECCIONES]. Usa formato profesional con encabezados claros. Deja espacios en blanco para completar información específica."</em>
+                </div>
+
+                <h4>Técnicas Avanzadas:</h4>
+                <ul class="cyber-list">
+                    <li><strong>Chain of Thought:</strong> Añade: "Explica tu razonamiento paso a paso"</li>
+                    <li><strong>Few-Shot Learning:</strong> Muestra 2-3 ejemplos de lo que quieres antes de pedir el resultado</li>
+                    <li><strong>Role Playing:</strong> "Actúa como un consultor experto en..."</li>
+                </ul>
+
+                <h4>Errores Comunes a Evitar:</h4>
+                <ul class="cyber-list">
+                    <li>❌ Prompts vagos: "Ayúdame con esto"</li>
+                    <li>❌ Prompts sin contexto: "Escribe un reporte"</li>
+                    <li>❌ Prompts demasiado largos: Más de 500 palabras</li>
+                    <li>❌ Esperar perfección en el primer intento</li>
+                </ul>
+
+                <div class="prompt-box" style="border-left-color: var(--gold);">
+                    <strong>🏆 La Regla de Oro:</strong> Si un humano no entendería tu instrucción, la IA tampoco.
+                </div>
+
+                <div class="prompt-box">
+                    <strong>💡 Actividad Práctica:</strong> Escribe 3 prompts para tareas que haces esta semana. Usa la fórmula [CONTEXTO+TAREA+FORMATO+RESTRICCIONES]
+                </div>
+            </section>
+
+            <!-- LECCIÓN 1.4 -->
+            <section class="cyber-card">
+                <h3>📖 LECCIÓN 1.4: Configuración de tu Espacio de Trabajo IA</h3>
+                
+                <h4>Creando tu Ecosistema de IA</h4>
+                <p>Para maximizar la productividad, necesitas integrar la IA en tu flujo de trabajo actual, no trabajar en paralelo.</p>
+
+                <h4>Paso 1: Extensiones de Navegador Esenciales</h4>
+                <ul class="cyber-list">
+                    <li><strong>ChatGPT Everywhere (Chrome/Firefox):</strong> Acceso rápido con Ctrl+Shift+P. Funciona en cualquier sitio web</li>
+                    <li><strong>Notion Web Clipper:</strong> Guarda contenido directamente en Notion con IA</li>
+                    <li><strong>Grammarly:</strong> Corrección en tiempo real en cualquier campo de texto</li>
+                </ul>
+
+                <h4>Paso 2: Atajos de Teclado IA</h4>
+                <p>Configura estos atajos para velocidad máxima:</p>
+                <ul class="cyber-list">
+                    <li><kbd>Ctrl+Shift+A</kbd> → Abrir ChatGPT</li>
+                    <li><kbd>Ctrl+Shift+N</kbd> → Nueva nota en Notion</li>
+                    <li><kbd>Alt+G</kbd> → Activar Grammarly</li>
+                </ul>
+
+                <h4>Paso 3: Organización de Prompts</h4>
+                <p>Crea una biblioteca personal de prompts:</p>
+                <div class="cyber-card" style="background: rgba(0,0,0,0.3); font-family: monospace; font-size: 0.85rem;">
+                    📁 Prompts IA Administración/<br>
+                    ├── 📁 Correos/<br>
+                    │   ├── Solicitud de información<br>
+                    │   ├── Recordatorios<br>
+                    │   └── Confirmaciones<br>
+                    ├── 📁 Reportes/<br>
+                    │   ├── Reporte semanal<br>
+                    │   ├── Informe ejecutivo<br>
+                    │   └── Análisis de datos<br>
+                    └── 📁 Documentos/<br>
+                        ├── Actas de reunión<br>
+                        ├── Memorandos<br>
+                        └── Procedimientos
+                </div>
+
+                <h4>Paso 4: Integración con Google Workspace / Office 365</h4>
+                <ul class="cyber-list">
+                    <li><strong>Para usuarios de Google:</strong> Activa Gemini en Gmail, usa "Help me write" en Google Docs, conecta Sheets con ChatGPT vía extensión</li>
+                    <li><strong>Para usuarios de Microsoft:</strong> Activa Copilot en Office 365, usa IA en Outlook para correos, conecta Excel con Power Automate</li>
+                </ul>
+
+                <h4>Paso 5: Flujo de Trabajo Híbrido IA + Humano</h4>
+                <p><strong>Ejemplo de flujo diario:</strong></p>
+                <ul class="cyber-list">
+                    <li>8:00 AM - IA resume correos importantes del día</li>
+                    <li>8:15 AM - Tú priorizas y respondes con asistencia de IA</li>
+                    <li>9:00 AM - IA transcribe y resume reunión matinal</li>
+                    <li>10:00 AM - Tú revisas y ajustas el resumen</li>
+                    <li>11:00 AM - IA genera borrador de reporte</li>
+                    <li>11:30 AM - Tú editas y personalizas</li>
+                </ul>
+
+                <div class="prompt-box">
+                    <strong>💡 Actividad Práctica:</strong> Instala 2 extensiones: ChatGPT y Grammarly. Crea una carpeta en tu navegador llamada "Herramientas IA" y guarda los accesos directos.
+                </div>
+            </section>
+
+            <!-- Evaluación Unidad 1 -->
+            <section class="cyber-card" style="border-color: var(--cyan);">
+                <h3 style="color: var(--cyan); border-left-color: var(--cyan);">✅ EVALUACIÓN UNIDAD 1</h3>
+                <p class="badge badge-cyan">Cuestionario: 10 preguntas - 70% aprobación</p>
+                
+                <div class="space-y-4 mt-4">
+                    <div class="cyber-card" style="background: rgba(0,245,255,0.05);">
+                        <p><strong>1. ¿Cuál es el principal beneficio de usar IA en administración?</strong></p>
+                        <ul class="cyber-list">
+                            <li>a) Reemplazar completamente al administrador</li>
+                            <li>b) Reducir tareas repetitivas y aumentar productividad ✓</li>
+                            <li>c) Hacer todo el trabajo automáticamente</li>
+                            <li>d) Eliminar la necesidad de supervisión</li>
+                        </ul>
+                    </div>
+                    <div class="cyber-card" style="background: rgba(0,245,255,0.05);">
+                        <p><strong>2. Un "prompt" efectivo debe incluir:</strong></p>
+                        <ul class="cyber-list">
+                            <li>a) Solo la tarea que quieres realizar</li>
+                            <li>b) Contexto, tarea, formato y restricciones ✓</li>
+                            <li>c) La palabra "por favor" siempre</li>
+                            <li>d) Código de programación</li>
+                        </ul>
+                    </div>
+                    <div class="cyber-card" style="background: rgba(0,245,255,0.05);">
+                        <p><strong>3. ¿Cuál de estas NO es una herramienta de IA para administradores?</strong></p>
+                        <ul class="cyber-list">
+                            <li>a) ChatGPT</li>
+                            <li>b) Notion AI</li>
+                            <li>c) Photoshop ✓</li>
+                            <li>d) Gemini</li>
+                        </ul>
+                    </div>
+                    <div class="cyber-card" style="background: rgba(0,245,255,0.05);">
+                        <p><strong>4. La técnica "Chain of Thought" consiste en:</strong></p>
+                        <ul class="cyber-list">
+                            <li>a) Pedir múltiples respuestas a la vez</li>
+                            <li>b) Solicitar que la IA explique su razonamiento paso a paso ✓</li>
+                            <li>c) Usar cadenas de texto muy largas</li>
+                            <li>d) Conectar varias IAs entre sí</li>
+                        </ul>
+                    </div>
+                    <div class="cyber-card" style="background: rgba(0,245,255,0.05);">
+                        <p><strong>5. ¿Qué herramienta es mejor para transcribir reuniones automáticamente?</strong></p>
+                        <ul class="cyber-list">
+                            <li>a) Excel</li>
+                            <li>b) PowerPoint</li>
+                            <li>c) Otter.ai ✓</li>
+                            <li>d) Gmail</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="text-center mt-6">
+                    <button class="cyber-btn"><i class="fas fa-play mr-2"></i> Iniciar Evaluación</button>
+                </div>
+            </section>
+
+            <!-- Actividad Práctica Unidad 1 -->
+            <section class="cyber-card">
+                <h3>📝 Actividad Práctica Unidad 1</h3>
+                <p><strong>Entregable:</strong> Documento con 3 prompts profesionales</p>
+                
+                <h4>Instrucciones:</h4>
+                <p>Crea 3 prompts diferentes para tareas administrativas reales de tu trabajo usando la fórmula aprendida. Cada prompt debe incluir:</p>
+                <ul class="cyber-list">
+                    <li>✓ Contexto claro</li>
+                    <li>✓ Tarea específica</li>
+                    <li>✓ Formato deseado</li>
+                    <li>✓ Restricciones (palabras, tono, etc.)</li>
+                </ul>
+
+                <h4>Criterios de Evaluación:</h4>
+                <ul class="cyber-list">
+                    <li>Claridad del contexto (25%)</li>
+                    <li>Especificidad de la tarea (25%)</li>
+                    <li>Formato bien definido (25%)</li>
+                    <li>Restricciones útiles (25%)</li>
+                </ul>
+
+                <div class="text-center mt-4">
+                    <button class="cyber-btn cyber-btn-outline"><i class="fas fa-upload mr-2"></i> Subir Actividad</button>
+                </div>
+            </section>
+
+            <!-- Imágenes decorativas -->
+            <section class="text-center py-8">
+                <h4 class="orbitron text-gold mb-4">🤖 Tu Equipo de IA</h4>
+                <div class="team-img">
+                    <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?w=200&h=200&fit=crop&crop=face" alt="Administradora">
+                    <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&h=200&fit=crop&crop=face" alt="Administrador">
+                    <img src="https://i.imgur.com/7Q3XK2l.png" alt="Androide IA" style="border-color: var(--cyan);">
+                    <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=200&h=200&fit=crop&crop=face" alt="Especialista">
+                </div>
+                <img src="https://i.imgur.com/8vZ9K3p.png" alt="Asistente Android" class="android-img">
+            </section>
+        </section>
+
+        <!-- UNIDAD 2 -->
+        <section id="unit2" class="unit-section">
+            <div class="unit-header">
+                <span class="unit-badge" style="background: var(--emerald);">UNIDAD 2 DE 4</span>
+                <h2 style="color: var(--emerald); border-left-color: var(--emerald);">Automatización de Tareas Administrativas con IA</h2>
+                <p class="text-slate-400">Automatiza correos, documentos, reportes y flujos de trabajo completos</p>
+            </div>
+
+            <!-- Objetivos -->
+            <section class="cyber-card">
+                <h3 style="color: var(--emerald);">🎯 Objetivos de la Unidad</h3>
+                <ul class="cyber-list">
+                    <li>Automatizar la redacción de correos y documentos</li>
+                    <li>Generar reportes y análisis con IA</li>
+                    <li>Crear plantillas reutilizables</li>
+                    <li>Optimizar comunicaciones internas y externas</li>
+                </ul>
+            </section>
+
+            <!-- LECCIÓN 2.1 -->
+            <section class="cyber-card">
+                <h3 style="color: var(--emerald);">📖 LECCIÓN 2.1: Redacción Automática de Correos Profesionales</h3>
+                
+                <div class="prompt-box">
+                    <strong>📊 El Problema del Correo Infinito:</strong><br>
+                    El administrador promedio envía 40-50 correos diarios. Cada correo toma 5-7 minutos = 3-4 horas diarias solo en email. <strong>La IA reduce esto a 30-45 minutos.</strong>
+                </div>
+
+                <h4>Tipos de Correos que la IA Domina:</h4>
+                
+                <div class="prompt-box">
+                    <strong>📧 1. Correos de Solicitud</strong><br>
+                    <em>"Soy administrador de recursos humanos en empresa tecnológica. Redacta correo para empleados anunciando nuevo horario flexible. Tono motivador y positivo. Incluye: beneficios del cambio, fechas de implementación, y contacto para dudas. Máximo 250 palabras con línea de asunto atractiva."</em>
+                </div>
+
+                <div class="prompt-box">
+                    <strong>🔔 2. Correos de Recordatorio</strong><br>
+                    <em>"Redacta recordatorio cordial pero firme para cliente sobre pago pendiente de factura#[NUMERO]. Menciona: monto, fecha de vencimiento, métodos de pago disponibles. Tono equilibrado entre amable y profesional. Incluye línea de asunto efectiva."</em>
+                </div>
+
+                <div class="prompt-box">
+                    <strong>✅ 3. Correos de Confirmación</strong><br>
+                    <em>"Confirma recepción de [DOCUMENTO/SOLICITUD] al remitente. Incluye: próximos pasos, tiempo estimado de respuesta, persona de contacto. Tono amable y eficiente. Máximo 100 palabras."</em>
+                </div>
+
+                <div class="prompt-box">
+                    <strong>📢 4. Correos de Actualización</strong><br>
+                    <em>"Informa al equipo sobre cambio en [PROCESO/POLÍTICA]. Explica: razón del cambio, beneficios, fecha de implementación, a quién contactar para dudas. Tono motivador. Formato de bullet points para fácil lectura."</em>
+                </div>
+
+                <h4>Técnica Avanzada: Correo en Cadena</h4>
+                <p>Para hilos largos, usa este método:</p>
+                <div class="prompt-box">
+                    <strong>Prompt para respuestas a hilos:</strong><br>
+                    "Lee este hilo de correos. Redacta una respuesta que:<br>
+                    1. Resuma los puntos principales discutidos<br>
+                    2. Responda las preguntas pendientes<br>
+                    3. Proponga próximos pasos concretos<br>
+                    4. Tono [ESPECIFICAR]<br>
+                    Máximo 250 palabras."
+                </div>
+
+                <h4>Personalización Masiva</h4>
+                <div class="prompt-box">
+                    <strong>Para enviar correos similares a múltiples destinatarios:</strong><br>
+                    "Tengo que enviar el mismo correo a 20 proveedores diferentes. Crea una plantilla con espacios en blanco [NOMBRE_EMPRESA], [PRODUCTO], [FECHA] que pueda personalizar rápidamente. El correo debe solicitar actualización de precios para nuevo año."
+                </div>
+
+                <h4>Bandeja de Entrada Cero con IA</h4>
+                <p><strong>Sistema de 4 pasos:</strong></p>
+                <ol class="cyber-list">
+                    <li><strong>Triage Automático (Mañana):</strong> IA clasifica correos: Urgente/Importante/Info/Spam</li>
+                    <li><strong>Respuestas Rápidas (Antes del mediodía):</strong> IA genera borradores para correos simples. Tú revisas y envías en 1 clic</li>
+                    <li><strong>Correos Complejos (Tarde):</strong> IA prepara borradores extensos. Tú personalizas detalles críticos</li>
+                    <li><strong>Seguimiento (Fin de día):</strong> IA identifica correos sin respuesta. Genera recordatorios automáticos</li>
+                </ol>
+
+                <div class="prompt-box">
+                    <strong>💡 Actividad Práctica:</strong> Toma un correo real que debas enviar hoy. Usa IA para generar el borrador. Compara tiempo: método tradicional vs. con IA.
+                </div>
+            </section>
+
+            <!-- LECCIÓN 2.2 -->
+            <section class="cyber-card">
+                <h3 style="color: var(--emerald);">📖 LECCIÓN 2.2: Generación de Documentos y Reportes</h3>
+                
+                <h4>De Horas a Minutos: Documentos con IA</h4>
+                
+                <h4>1. Actas de Reunión Automáticas</h4>
+                <p><strong>Método Tradicional:</strong> 30-45 minutos post-reunión | <strong>Método IA:</strong> 3-5 minutos</p>
+                <p><strong>Proceso:</strong></p>
+                <ol class="cyber-list">
+                    <li>Graba la reunión (Zoom, Teams, Meet)</li>
+                    <li>Transcribe con Otter.ai o Fireflies</li>
+                    <li>Usa este prompt:</li>
+                </ol>
+                <div class="prompt-box">
+                    "Convierte esta transcripción en acta formal de reunión con:<br>
+                    - Fecha, hora, asistentes<br>
+                    - Puntos discutidos (numerados)<br>
+                    - Decisiones tomadas<br>
+                    - Action items con responsables y fechas<br>
+                    - Próxima reunión<br>
+                    Formato profesional, máximo 2 páginas"
+                </div>
+
+                <h4>2. Reportes Semanales/Mensuales</h4>
+                <div class="prompt-box">
+                    <strong>Template de Prompt para Reportes:</strong><br>
+                    "Genera reporte [PERIODO] de [DEPARTAMENTO/ÁREA] con:<br><br>
+                    SECCIÓN 1: Resumen Ejecutivo (3-4 líneas)<br>
+                    SECCIÓN 2: Actividades Principales<br>
+                    - [DATO 1] - [DATO 2] - [DATO 3]<br>
+                    SECCIÓN 3: Indicadores Clave<br>
+                    - Métrica 1: [valor] - Métrica 2: [valor]<br>
+                    SECCIÓN 4: Desafíos y Soluciones<br>
+                    SECCIÓN 5: Próximos Pasos<br><br>
+                    Tono profesional, orientado a resultados. Formato ejecutivo."
+                </div>
+
+                <h4>3. Procedimientos y Manuales</h4>
+                <div class="prompt-box">
+                    "Crea procedimiento paso a paso para [PROCESO]. Incluye: - Objetivo del procedimiento - Responsables - Pasos numerados (máximo 10) - Documentos requeridos - Puntos de control - Qué hacer en caso de error. Lenguaje claro, formato de checklist cuando sea posible."
+                </div>
+
+                <h4>4. Memorandos y Comunicados</h4>
+                <div class="prompt-box">
+                    "Redacta memorando oficial comunicando [TEMA] a [DESTINATARIOS]. Estructura: - DE: [remitente] - PARA: [destinatarios] - ASUNTO: [tema] - FECHA: [fecha] - CUERPO: 3-4 párrafos explicando contexto, decisión/información, acción requerida. Tono: formal institucional"
+                </div>
+
+                <h4>5. Políticas y Reglamentos</h4>
+                <div class="prompt-box">
+                    "Redacta política empresarial sobre [TEMA]. Incluye: 1. Propósito de la política 2. Alcance (a quién aplica) 3. Definiciones clave 4. Normas específicas (numeradas) 5. Responsabilidades 6. Consecuencias del incumplimiento 7. Vigencia. Lenguaje legal pero comprensible. Máximo 3 páginas."
+                </div>
+
+                <h4>Generación de Plantillas Reutilizables</h4>
+                <p>Crea tu biblioteca de templates con variables [CAMPO_1], [CAMPO_2] para personalizar rápidamente:</p>
+                <ul class="cyber-list">
+                    <li>📋 PLANTILLA: Informe de Incidencia</li>
+                    <li>✅ PLANTILLA: Solicitud de Aprobación</li>
+                    <li>📊 PLANTILLA: Evaluación de Desempeño</li>
+                    <li>🛒 PLANTILLA: Orden de Compra</li>
+                    <li>💰 PLANTILLA: Cotización</li>
+                </ul>
+
+                <div class="prompt-box">
+                    <strong>💡 Actividad Práctica:</strong> Genera un reporte semanal ficticio de tu área usando IA. Incluye al menos 3 secciones.
+                </div>
+            </section>
+
+            <!-- LECCIÓN 2.3 -->
+            <section class="cyber-card">
+                <h3 style="color: var(--emerald);">📖 LECCIÓN 2.3: Análisis de Datos con IA Conversacional</h3>
+                
+                <h4>El Superpoder Oculto: Hablar con tus Datos</h4>
+                <p>Ya no necesitas ser experto en Excel o SQL. Ahora preguntas en lenguaje natural y obtienes análisis instantáneos.</p>
+
+                <h4>Herramientas para Análisis de Datos:</h4>
+                <ul class="cyber-list">
+                    <li><strong>ChatGPT Plus (Code Interpreter):</strong> Sube archivos CSV, Excel. Pregunta lo que necesites</li>
+                    <li><strong>Claude (Artifacts):</strong> Análisis de documentos largos. Genera visualizaciones</li>
+                    <li><strong>Julius AI:</strong> Especializado en datos. Gráficos interactivos</li>
+                    <li><strong>Google Sheets + Gemini:</strong> Análisis directo en la nube. Colaboración en tiempo real</li>
+                </ul>
+
+                <h4>Tipos de Análisis que puedes hacer:</h4>
+                
+                <h4>1. Análisis Descriptivo</h4>
+                <div class="prompt-box">
+                    "Analiza este archivo de ventas mensuales. Dame:<br>
+                    - Total de ventas del periodo<br>
+                    - Promedio mensual<br>
+                    - Mes con mejores ventas<br>
+                    - Mes con peores ventas<br>
+                    - Tendencia general (creciente/decreciente/estable)"
+                </div>
+
+                <h4>2. Análisis Comparativo</h4>
+                <div class="prompt-box">
+                    "Compara los datos de este año vs año anterior. Identifica:<br>
+                    - Porcentaje de crecimiento/decrecimiento<br>
+                    - Categorías con mayor cambio<br>
+                    - Patrones estacionales<br>
+                    - Recomendaciones basadas en datos"
+                </div>
+
+                <h4>3. Análisis Predictivo Básico</h4>
+                <div class="prompt-box">
+                    "Basándote en estos datos históricos, proyecta:<br>
+                    - Ventas esperadas próximo trimestre<br>
+                    - Tendencia a 6 meses<br>
+                    - Escenarios: optimista, realista, pesimista<br>
+                    Explica tu metodología."
+                </div>
+
+                <h4>4. Identificación de Anomalías</h4>
+                <div class="prompt-box">
+                    "Revisa estos datos financieros. Señala:<br>
+                    - Valores atípicos o inusuales<br>
+                    - Posibles errores de captura<br>
+                    - Transacciones que requieren revisión<br>
+                    - Explicación de por qué son anómalas"
+                </div>
+
+                <h4>Caso Práctico: Análisis de Nómina</h4>
+                <p><strong>Situación:</strong> Tienes Excel con 200 empleados, salarios, departamentos, antigüedad.</p>
+                <p><strong>Preguntas que puedes hacer a la IA:</strong></p>
+                <ul class="cyber-list">
+                    <li>"¿Cuál es el salario promedio por departamento?"</li>
+                    <li>"Identifica los 10 empleados con mayor antigüedad"</li>
+                    <li>"Compara salario promedio de hombres vs mujeres (para análisis de equidad)"</li>
+                    <li>"¿Qué departamento tiene la mayor rotación?"</li>
+                    <li>"Genera gráfico de distribución salarial"</li>
+                </ul>
+                <p><em>La IA responde todo en segundos.</em></p>
+
+                <div class="prompt-box">
+                    <strong>💡 Actividad Práctica:</strong> Toma un archivo Excel real de tu trabajo (puede ser inventario, ventas, asistencias, etc.). Súbelo a ChatGPT Plus y hazle 3 preguntas analíticas.
+                </div>
+            </section>
+
+            <!-- LECCIÓN 2.4 -->
+            <section class="cyber-card">
+                <h3 style="color: var(--emerald);">📖 LECCIÓN 2.4: Automatización de Flujos de Trabajo</h3>
+                
+                <h4>Más Allá de Tareas Individuales: Flujos Completos</h4>
+                <p>La verdadera magia ocurre cuando conectas múltiples herramientas para que trabajen en secuencia automática.</p>
+
+                <h4>Concepto: Workflow (Flujo de Trabajo)</h4>
+                <div class="cyber-card" style="text-align: center; background: rgba(52,211,153,0.05);">
+                    <strong>TRIGGER</strong> (Disparador)<br>↓<br>
+                    <strong>ACTION 1</strong> (Acción 1)<br>↓<br>
+                    <strong>ACTION 2</strong> (Acción 2)<br>↓<br>
+                    <strong>RESULTADO</strong>
+                </div>
+
+                <h4>Herramientas de Automatización:</h4>
+                <ul class="cyber-list">
+                    <li><strong>Zapier:</strong> Sin código, 5000+ integraciones</li>
+                    <li><strong>Make (Integromat):</strong> Más visual y potente</li>
+                    <li><strong>Power Automate:</strong> Para ecosistema Microsoft</li>
+                    <li><strong>IFTTT:</strong> Para tareas simples</li>
+                </ul>
+
+                <h4>🔄 10 Flujos de Trabajo Listos para Implementar:</h4>
+                
+                <div class="cyber-card">
+                    <strong>FLUJO 1: Inbox Inteligente</strong><br>
+                    TRIGGER: Nuevo correo en Gmail<br>
+                    ↓<br>
+                    FILTRO: IA clasifica urgencia (Alta/Media/Baja)<br>
+                    ↓<br>
+                    SI Alta → Notificación inmediata + Crea tarea prioritaria<br>
+                    SI Media → Agrupa para revisión en batch<br>
+                    SI Baja → Archiva para lectura semanal
+                </div>
+
+                <div class="cyber-card">
+                    <strong>FLUJO 2: Onboarding Automático</strong><br>
+                    TRIGGER: Nuevo empleado en sistema RRHH<br>
+                    ↓<br>
+                    ACTION 1: Genera cuenta de correo<br>
+                    ACTION 2: Crea usuario en herramientas (Slack, Notion, etc.)<br>
+                    ACTION 3: Envía correo de bienvenida con IA<br>
+                    ACTION 4: Asigna capacitaciones automáticas<br>
+                    ACTION 5: Notifica a supervisor
+                </div>
+
+                <div class="cyber-card">
+                    <strong>FLUJO 3: Aprobaciones Inteligentes</strong><br>
+                    TRIGGER: Solicitud de compra recibida<br>
+                    ↓<br>
+                    IA verifica: Presupuesto disponible + Proveedor aprobado + Monto dentro de límite<br>
+                    ↓<br>
+                    SI cumple → Aprobación automática + Notifica a compras<br>
+                    SI no cumple → Escala a supervisor + Genera reporte de justificación
+                </div>
+
+                <h4>Cómo Implementar tu Primer Flujo:</h4>
+                <ol class="cyber-list">
+                    <li><strong>Identifica una tarea repetitiva:</strong> Ej: "Cada vez que recibo una factura por correo, debo descargarla, renombrarla y guardarla en Drive"</li>
+                    <li><strong>Descompón en pasos:</strong> 1) Detectar correo con PDF, 2) Descargar PDF, 3) Renombrar archivo, 4) Subir a Drive, 5) Marcar como procesado</li>
+                    <li><strong>Usa Zapier/Make:</strong> Conecta Gmail + Google Drive + Configura acciones en secuencia</li>
+                    <li><strong>Prueba y ajusta:</strong> Monitorea primeras 10 ejecuciones y optimiza</li>
+                </ol>
+
+                <h4>ROI de la Automatización:</h4>
+                <div class="prompt-box">
+                    <strong>Ejemplo Real:</strong><br>
+                    Tarea manual: 10 minutos/día<br>
+                    Automatizada: 0 minutos/día<br>
+                    Ahorro: 10 min × 250 días = 2500 min/año = <strong>42 horas/año</strong><br>
+                    <em>Equivalente: 1 semana completa de trabajo</em>
+                </div>
+
+                <div class="prompt-box">
+                    <strong>💡 Actividad Práctica:</strong> Identifica UNA tarea repetitiva en tu trabajo. Diseña en papel el flujo automatizado ideal para esa tarea. No necesitas implementarlo aún, solo planificarlo.
+                </div>
+            </section>
+
+            <!-- Evaluación y Actividad Unidad 2 -->
+            <section class="cyber-card" style="border-color: var(--emerald);">
+                <h3 style="color: var(--emerald);">✅ EVALUACIÓN UNIDAD 2</h3>
+                <p class="badge" style="background: var(--emerald); color: #000;">10 preguntas - 70% aprobación</p>
+                <div class="text-center mt-4">
+                    <button class="cyber-btn"><i class="fas fa-play mr-2"></i> Iniciar Evaluación</button>
+                </div>
+            </section>
+
+            <section class="cyber-card">
+                <h3>📝 Actividad Práctica Unidad 2</h3>
+                <p><strong>Entregable:</strong> Proyecto de Automatización Administrativa</p>
+                <h4>Instrucciones:</h4>
+                <p>Diseña un flujo de trabajo automatizado completo para tu área administrativa. Debe incluir:</p>
+                <ul class="cyber-list">
+                    <li><strong>PARTE 1: Identificación (30%)</strong> - Nombre del proceso, problema actual, tiempo invertido</li>
+                    <li><strong>PARTE 2: Diseño del Flujo (40%)</strong> - Trigger, acciones paso a paso, herramientas, resultado</li>
+                    <li><strong>PARTE 3: Beneficios (30%)</strong> - Tiempo ahorrado, reducción de errores, ROI proyectado</li>
+                </ul>
+                <div class="text-center mt-4">
+                    <button class="cyber-btn cyber-btn-outline"><i class="fas fa-upload mr-2"></i> Subir Proyecto</button>
+                </div>
+            </section>
+
+            <!-- Imágenes -->
+            <section class="text-center py-8">
+                <h4 class="orbitron mb-4" style="color: var(--emerald);">🤖 Automatización en Acción</h4>
+                <div class="team-img">
+                    <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=200&h=200&fit=crop&crop=face" alt="Equipo">
+                    <img src="https://i.imgur.com/9vK2L4m.png" alt="Robot Automatización" style="border-color: var(--emerald);">
+                    <img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=200&h=200&fit=crop&crop=face" alt="Analista">
+                </div>
+                <img src="https://i.imgur.com/5nR8K2p.png" alt="Android Workflow" class="android-img" style="border-color: var(--emerald);">
+            </section>
+        </section>
+
+        <!-- UNIDAD 3 -->
+        <section id="unit3" class="unit-section">
+            <div class="unit-header">
+                <span class="unit-badge" style="background: var(--purple);">UNIDAD 3 DE 4</span>
+                <h2 style="color: var(--purple); border-left-color: var(--purple);">Toma de Decisiones con Asistentes IA</h2>
+                <p class="text-slate-400">Usa IA para análisis estratégico, planificación y resolución de problemas complejos</p>
+            </div>
+
+            <!-- Objetivos -->
+            <section class="cyber-card">
+                <h3 style="color: var(--purple);">🎯 Objetivos de la Unidad</h3>
+                <ul class="cyber-list">
+                    <li>Usar IA para análisis y recomendaciones</li>
+                    <li>Aplicar IA en planificación estratégica</li>
+                    <li>Gestionar proyectos con asistentes inteligentes</li>
+                    <li>Resolver problemas complejos conversacionalmente</li>
+                </ul>
+            </section>
+
+            <!-- LECCIÓN 3.1 -->
+            <section class="cyber-card">
+                <h3 style="color: var(--purple);">📖 LECCIÓN 3.1: IA como Consultor Estratégico</h3>
+                
+                <h4>De Herramienta a Asesor</h4>
+                <p>La IA ya no solo ejecuta tareas. Ahora puede: Analizar situaciones complejas, Ofrecer múltiples perspectivas, Recomendar cursos de acción, Simular escenarios.</p>
+
+                <h4>Casos de Uso Estratégicos:</h4>
+                
+                <h4>1. Análisis FODA con IA</h4>
+                <div class="prompt-box">
+                    "Actúa como consultor estratégico. Analiza la siguiente situación de mi empresa/departamento: [DESCRIBE CONTEXTO]. Genera análisis FODA completo:<br>
+                    FORTALEZAS: 5 principales<br>
+                    OPORTUNIDADES: 5 principales<br>
+                    DEBILIDADES: 5 principales<br>
+                    AMENAZAS: 5 principales<br>
+                    Para cada punto, explica por qué es relevante y cómo impacta."
+                </div>
+
+                <h4>2. Evaluación de Alternativas</h4>
+                <div class="prompt-box">
+                    "Tengo que decidir entre 3 opciones para [DECISIÓN]:<br>
+                    OPCIÓN A: [descripción]<br>
+                    OPCIÓN B: [descripción]<br>
+                    OPCIÓN C: [descripción]<br>
+                    Criterios de evaluación: 1) Costo, 2) Tiempo, 3) Riesgo, 4) Impacto a largo plazo<br>
+                    Crea matriz de decisión, asigna puntajes (1-10) a cada criterio y recomienda la mejor opción justificando tu análisis."
+                </div>
+
+                <h4>3. Planificación de Proyectos</h4>
+                <div class="prompt-box">
+                    "Necesito planificar proyecto: [NOMBRE Y OBJETIVO]<br>
+                    Duración: [X semanas] | Equipo: [X personas] | Presupuesto: [monto]<br>
+                    Genera:<br>
+                    1. Fases del proyecto (4-6 fases)<br>
+                    2. Entregables por fase<br>
+                    3. Timeline (diagrama Gantt en texto)<br>
+                    4. Hitos críticos<br>
+                    5. Riesgos principales y mitigación<br>
+                    6. Recursos necesarios por fase"
+                </div>
+
+                <h4>4. Optimización de Procesos</h4>
+                <div class="prompt-box">
+                    "Proceso actual de [NOMBRE]: [DESCRIBE PASO A PASO]<br>
+                    Problemas identificados: [Lista]<br>
+                    Como consultor de procesos, propón:<br>
+                    1. Análisis de cuellos de botella<br>
+                    2. Proceso optimizado (flujograma en texto)<br>
+                    3. Métricas para medir mejora<br>
+                    4. Plan de implementación del cambio<br>
+                    5. Resistencia esperada y cómo superarla"
+                </div>
+
+                <h4>5. Presupuestación Inteligente</h4>
+                <div class="prompt-box">
+                    "Debo crear presupuesto anual para [ÁREA]. Datos históricos: [monto año anterior], [rubros con %], [proyectos nuevos].<br>
+                    Genera:<br>
+                    1. Presupuesto detallado por rubro<br>
+                    2. Justificación de incrementos/reducciones<br>
+                    3. Escenarios: optimista, realista, conservador<br>
+                    4. Recomendaciones de ahorro sin afectar operación<br>
+                    5. Indicadores para monitorear ejecución"
+                </div>
+
+                <h4>Técnica: Pensamiento de Sistemas</h4>
+                <div class="prompt-box">
+                    "Analiza este problema como un sistema: [DESCRIBE SITUACIÓN]<br>
+                    Identifica:<br>
+                    1. Variables clave (input)<br>
+                    2. Relaciones causa-efecto<br>
+                    3. Bucles de retroalimentación<br>
+                    4. Puntos de apalancamiento (dónde intervenir genera mayor impacto)<br>
+                    5. Consecuencias no intencionales posibles<br>
+                    6. Recomendación de intervención óptima"
+                </div>
+
+                <h4>IA como "Abogado del Diablo"</h4>
+                <div class="prompt-box">
+                    "Estoy 90% seguro de que debo [DECISIÓN]. Tu rol: Cuestionar esta decisión.<br>
+                    Identifica:<br>
+                    1. Supuestos no validados<br>
+                    2. Riesgos subestimados<br>
+                    3. Alternativas no consideradas<br>
+                    4. Consecuencias a largo plazo negativas<br>
+                    5. Puntos ciegos en mi análisis<br>
+                    Sé crítico pero constructivo."
+                </div>
+
+                <div class="prompt-box">
+                    <strong>💡 Actividad Práctica:</strong> Toma una decisión que debas hacer esta semana. Usa IA como consultor para analizar opciones. Documenta el proceso.
+                </div>
+            </section>
+
+            <!-- LECCIÓN 3.2 -->
+            <section class="cyber-card">
+                <h3 style="color: var(--purple);">📖 LECCIÓN 3.2: Gestión de Proyectos Asistida por IA</h3>
+                
+                <h4>El Administrador como Project Manager</h4>
+                <p>Muchos administradores gestionan proyectos sin título formal de PM. La IA es tu PMO (Project Management Office) personal.</p>
+
+                <h4>Fases del Proyecto con IA:</h4>
+                
+                <h4>FASE 1: Iniciación</h4>
+                <div class="prompt-box">
+                    "Nuevo proyecto: [NOMBRE]<br>
+                    Objetivo: [QUÉ SE QUIERE LOGRAR]<br>
+                    Stakeholders: [QUIÉNES ESTÁN INVOLUCRADOS]<br>
+                    Genera:<br>
+                    1. Project Charter (documento de inicio)<br>
+                    2. Objetivos SMART (Específicos, Medibles, Alcanzables, Relevantes, Temporales)<br>
+                    3. Criterios de éxito<br>
+                    4. Restricciones conocidas<br>
+                    5. Supuestos iniciales"
+                </div>
+
+                <h4>FASE 2: Planificación</h4>
+                <div class="prompt-box">
+                    "Proyecto: [NOMBRE] Duración: [X semanas]<br>
+                    Crea Work Breakdown Structure (WBS):<br>
+                    - Nivel 1: Fases principales<br>
+                    - Nivel 2: Entregables por fase<br>
+                    - Nivel 3: Tareas específicas<br>
+                    - Asigna duración estimada a cada tarea<br>
+                    - Identifica dependencias (tarea X debe terminar antes de Y)<br>
+                    - Señala ruta crítica"
+                </div>
+
+                <h4>FASE 3: Ejecución y Monitoreo</h4>
+                <div class="prompt-box">
+                    <strong>PROMPT SEMANAL:</strong><br>
+                    "Proyecto: [NOMBRE] Semana: [X de Y]<br>
+                    Estado actual:<br>
+                    - Tareas completadas: [lista]<br>
+                    - Tareas en progreso: [lista]<br>
+                    - Tareas bloqueadas: [lista con razón]<br>
+                    - Presupuesto: [ejecutado vs planificado]<br>
+                    Análisis:<br>
+                    1. ¿El proyecto va según plan? (verde/amarillo/rojo)<br>
+                    2. Desviaciones identificadas<br>
+                    3. Impacto en fecha de entrega<br>
+                    4. Acciones correctivas recomendadas<br>
+                    5. Actualización de riesgos"
+                </div>
+
+                <h4>FASE 4: Cierre</h4>
+                <div class="prompt-box">
+                    "Proyecto finalizado: [NOMBRE]<br>
+                    Métricas: Fecha planificada vs real, Presupuesto planificado vs real, Objetivos logrados: [%]<br>
+                    Genera:<br>
+                    1. Reporte de cierre ejecutivo<br>
+                    2. Lecciones aprendidas (qué salió bien/mal)<br>
+                    3. Recomendaciones para futuros proyectos<br>
+                    4. Documentación de entregables<br>
+                    5. Evaluación de desempeño del equipo"
+                </div>
+
+                <h4>Gestión de Riesgos con IA</h4>
+                <div class="prompt-box">
+                    "Proyecto: [NOMBRE]<br>
+                    Identifica 10 riesgos potenciales considerando:<br>
+                    - Riesgos técnicos<br>
+                    - Riesgos de recursos<br>
+                    - Riesgos de stakeholders<br>
+                    - Riesgos externos<br>
+                    Para cada riesgo indica:<br>
+                    1. Descripción<br>
+                    2. Probabilidad (Alta/Media/Baja)<br>
+                    3. Impacto (Alto/Medio/Bajo)<br>
+                    4. Estrategia de mitigación<br>
+                    5. Plan de contingencia<br>
+                    Prioriza por matriz riesgo = probabilidad × impacto"
+                </div>
+
+                <h4>Template: Daily Standup con IA</h4>
+                <div class="prompt-box">
+                    <strong>PROMPT DIARIO:</strong><br>
+                    "Equipo: [NOMBRES] Proyecto: [NOMBRE]<br>
+                    Cada miembro reportó:<br>
+                    - [NOMBRE]: Ayer [X], Hoy [Y], Bloqueadores [Z]<br>
+                    - [NOMBRE]: Ayer [X], Hoy [Y], Bloqueadores [Z]<br>
+                    Genera:<br>
+                    1. Resumen ejecutivo del progreso<br>
+                    2. Bloqueadores críticos que requieren escalamiento<br>
+                    3. Recomendación de re-priorización si es necesario<br>
+                    4. Follow-up actions para el PM"
+                </div>
+
+                <div class="prompt-box">
+                    <strong>💡 Actividad Práctica:</strong> Diseña la planificación completa de un proyecto ficticio usando IA. Debe incluir WBS, cronograma, riesgos y plan de comunicación.
+                </div>
+            </section>
+
+            <!-- LECCIÓN 3.3 -->
+            <section class="cyber-card">
+                <h3 style="color: var(--purple);">📖 LECCIÓN 3.3: Resolución de Problemas Complejos</h3>
+                
+                <h4>El Método de los 5 Porqués + IA</h4>
+                <p>Técnica Toyota para llegar a la raíz de los problemas:</p>
+                <div class="prompt-box">
+                    "Problema: [DESCRIBE EL SÍNTOMA]<br>
+                    Aplica técnica de '5 Porqués':<br>
+                    ¿Por qué ocurre [PROBLEMA]? → Porque [RESPUESTA 1]<br>
+                    ¿Por qué [RESPUESTA 1]? → Porque [RESPUESTA 2]<br>
+                    [continúa hasta llegar a causa raíz]<br>
+                    Solución recomendada para causa raíz: [PROPUESTA CONCRETA]"
+                </div>
+
+                <h4>Pensamiento Lateral con IA</h4>
+                <div class="prompt-box">
+                    "Problema que parece sin salida: [DESCRIBE]<br>
+                    Soluciones ya intentadas sin éxito: [LISTA]<br>
+                    Genera 10 ideas NO convencionales usando:<br>
+                    - Analogías de otras industrias<br>
+                    - Inversión del problema (¿qué CAUSARÍA el problema?)<br>
+                    - Exageración (¿qué si tuviéramos recursos infinitos?)<br>
+                    - Restricción (¿qué si tuviéramos CERO recursos?)<br>
+                    - Perspectivas inesperadas (¿qué diría un niño de 8 años? ¿un alienígena?)<br>
+                    No censures ideas por 'imposibles', solo genera creatividad."
+                </div>
+
+                <h4>Diagrama de Ishikawa (Espina de Pescado) con IA</h4>
+                <div class="prompt-box">
+                    "Problema: [EFECTO A ANALIZAR]<br>
+                    Categorías a explorar:<br>
+                    1. Personas 2. Procesos 3. Herramientas/Tecnología<br>
+                    4. Ambiente/Entorno 5. Materiales/Recursos 6. Medición/Control<br>
+                    Para cada categoría, identifica 3-5 causas potenciales.<br>
+                    Luego señala las 3 causas más probables y cómo validarlas."
+                </div>
+
+                <h4>Análisis de Costo-Beneficio</h4>
+                <div class="prompt-box">
+                    "Propuesta: [DESCRIBE SOLUCIÓN/INVERSIÓN]<br>
+                    COSTOS: - Inicial: [monto] - Recurrentes: [monto/periodo] - Ocultos estimados: [monto] - Total a 3 años: [calcular]<br>
+                    BENEFICIOS: - Ahorro directo: [monto/periodo] - Ahorro indirecto: [monto/periodo] - Beneficios intangibles: [describir] - Total a 3 años: [calcular]<br>
+                    Calcula:<br>
+                    1. ROI a 1, 2 y 3 años<br>
+                    2. Punto de equilibrio (cuándo se recupera inversión)<br>
+                    3. Payback period<br>
+                    4. Recomendación: ¿Proceder? ¿Modificar? ¿Descartar?"
+                </div>
+
+                <h4>Priorización: Matriz de Eisenhower 2.0</h4>
+                <div class="prompt-box">
+                    "Tengo 20 tareas/proyectos en cola: [LISTA DE TAREAS CON BREVE DESCRIPCIÓN]<br>
+                    Clasifica cada una en:<br>
+                    - URGENTE + IMPORTANTE → Hacer ya<br>
+                    - IMPORTANTE + NO URGENTE → Programar<br>
+                    - URGENTE + NO IMPORTANTE → Delegar<br>
+                    - NI URGENTE NI IMPORTANTE → Eliminar<br>
+                    Justifica cada clasificación.<br>
+                    Genera calendario de esta semana priorizando óptimamente."
+                </div>
+
+                <h4>Resolución de Conflictos</h4>
+                <div class="prompt-box">
+                    "Conflicto entre [PARTE A] y [PARTE B]:<br>
+                    - Posición de A: [describe] - Posición de B: [describe]<br>
+                    - Intereses subyacentes de A: [describe]<br>
+                    - Intereses subyacentes de B: [describe]<br>
+                    Como mediador neutral:<br>
+                    1. Identifica puntos en común<br>
+                    2. Propón 3 soluciones ganar-ganar<br>
+                    3. Estrategia de comunicación para presentar opciones<br>
+                    4. Plan de implementación de solución acordada<br>
+                    5. Mecanismos de seguimiento"
+                </div>
+
+                <div class="prompt-box">
+                    <strong>💡 Actividad Práctica:</strong> Identifica un problema real de tu trabajo que lleves semanas/meses intentando resolver. Aplica al menos 2 técnicas de esta lección con IA. Documenta el proceso y las soluciones propuestas.
+                </div>
+            </section>
+
+            <!-- LECCIÓN 3.4 -->
+            <section class="cyber-card">
+                <h3 style="color: var(--purple);">📖 LECCIÓN 3.4: IA Ética y Responsable en Administración</h3>
+                
+                <h4>Con Gran Poder Viene Gran Responsabilidad</h4>
+                <p>La IA es poderosa, pero debe usarse éticamente. Como administrador, eres responsable de cómo la implementas.</p>
+
+                <h4>Principios Éticos del Uso de IA:</h4>
+                
+                <h4>1. Transparencia</h4>
+                <ul class="cyber-list">
+                    <li>Informa cuando usas IA en decisiones</li>
+                    <li>No presentes output de IA como trabajo humano sin revisión</li>
+                    <li>Documenta qué herramientas usas y por qué</li>
+                </ul>
+
+                <h4>2. Privacidad y Confidencialidad</h4>
+                <div class="myth-reality">
+                    <div class="myth">Subir datos sensibles de clientes a ChatGPT público</div>
+                    <div class="reality">Anonimiza datos antes de subirlos. Usa versiones empresariales con garantías de privacidad</div>
+                </div>
+                <p><strong>Checklist de Seguridad:</strong></p>
+                <ul class="cyber-list">
+                    <li>✓ ¿Esta información es pública o privada?</li>
+                    <li>✓ ¿Puedo anonimizarla antes de usar IA?</li>
+                    <li>✓ ¿La herramienta almacena los datos?</li>
+                    <li>✓ ¿Hay alternativa on-premise si es muy sensible?</li>
+                    <li>✓ ¿Cumplo con GDPR/leyes locales de datos?</li>
+                </ul>
+
+                <h4>3. No Discriminación</h4>
+                <div class="cyber-card" style="background: rgba(239,68,68,0.1); border-color: #ef4444;">
+                    <strong>⚠️ CASO DE ESTUDIO:</strong><br>
+                    Empresa usa IA para screening de CVs. La IA, entrenada con histórico de contrataciones (90% hombres), rechaza automáticamente CVs de mujeres.<br><br>
+                    <strong>LECCIÓN:</strong> Siempre revisa outputs de IA en procesos de RRHH, crédito, evaluaciones.<br><br>
+                    <strong>PROMPT DE VERIFICACIÓN:</strong><br>
+                    "Analiza este proceso [DESCRIBE] por posibles sesgos de género, edad, etnia, discapacidad. ¿Qué salvaguardas debo implementar?"
+                </div>
+
+                <h4>4. Supervisión Humana</h4>
+                <div class="prompt-box" style="border-left-color: var(--purple);">
+                    <strong>🏆 REGLA DE ORO:</strong><br>
+                    La IA recomienda. El humano decide.<br><br>
+                    Especialmente crítico en:<br>
+                    • Contrataciones y despidos<br>
+                    • Aprobación de créditos/gastos grandes<br>
+                    • Evaluaciones de desempeño<br>
+                    • Decisiones legales<br>
+                    • Comunicaciones sensibles
+                </div>
+
+                <h4>Marco de Decisión Ética:</h4>
+                <p>Antes de usar IA para una tarea, pregúntate:</p>
+                <ol class="cyber-list">
+                    <li>¿Es legal? (cumple regulaciones)</li>
+                    <li>¿Es justo? (no discrimina)</li>
+                    <li>¿Es transparente? (puedo explicar cómo se tomó la decisión)</li>
+                    <li>¿Es seguro? (protege datos sensibles)</li>
+                    <li>¿Beneficia a stakeholders? (no solo a la empresa)</li>
+                </ol>
+                <p><em>Si la respuesta a cualquiera es "NO" o "NO ESTOY SEGURO", re-evalúa.</em></p>
+
+                <h4>Política de Uso de IA (Template para tu Empresa)</h4>
+                <div class="cyber-card" style="font-size: 0.85rem;">
+                    <strong>POLÍTICA DE USO DE IA EN [EMPRESA]</strong><br><br>
+                    <strong>1. ALCANCE:</strong> Aplica a todo uso de herramientas de IA por personal administrativo.<br><br>
+                    <strong>2. USOS PERMITIDOS:</strong><br>
+                    • Redacción de borradores de documentos (con revisión humana)<br>
+                    • Análisis de datos no confidenciales<br>
+                    • Generación de ideas y brainstorming<br>
+                    • Automatización de tareas repetitivas aprobadas<br><br>
+                    <strong>3. USOS PROHIBIDOS:</strong><br>
+                    • Decisiones finales de contratación/despido sin revisión humana<br>
+                    • Procesamiento de datos sensibles sin anonimizar<br>
+                    • Generación de contratos legales sin revisión de abogado<br>
+                    • Comunicaciones oficiales sin supervisión<br><br>
+                    <strong>4. RESPONSABILIDADES:</strong><br>
+                    • El usuario es responsable del output generado<br>
+                    • Debe verificarse precisión de datos generados por IA<br>
+                    • Cualquier decisión crítica requiere aprobación de supervisor<br><br>
+                    <strong>5. HERRAMIENTAS APROBADAS:</strong> [Lista de herramientas que cumplen estándares]<br><br>
+                    <strong>6. CAPACITACIÓN:</strong> Todo personal debe completar curso de IA Ética antes de usar herramientas.<br><br>
+                    <strong>7. CONSECUENCIAS:</strong> Violaciones pueden resultar en [medidas disciplinarias según gravedad]
+                </div>
+
+                <div class="prompt-box">
+                    <strong>💡 Actividad Práctica:</strong> Crea una mini-política de uso de IA para tu área de trabajo (1 página). Incluye usos permitidos, prohibidos y responsabilidades.
+                </div>
+            </section>
+
+            <!-- Evaluación y Actividad Unidad 3 -->
+            <section class="cyber-card" style="border-color: var(--purple);">
+                <h3 style="color: var(--purple);">✅ EVALUACIÓN UNIDAD 3</h3>
+                <p class="badge" style="background: var(--purple); color: #000;">10 preguntas - 70% aprobación</p>
+                <div class="text-center mt-4">
+                    <button class="cyber-btn"><i class="fas fa-play mr-2"></i> Iniciar Evaluación</button>
+                </div>
+            </section>
+
+            <section class="cyber-card">
+                <h3>📝 Actividad Práctica Unidad 3</h3>
+                <p><strong>Entregable:</strong> Análisis Estratégico con IA</p>
+                <h4>Elige UNA opción:</h4>
+                <ul class="cyber-list">
+                    <li><strong>OPCIÓN A: Análisis FODA</strong> - Genera FODA completo de tu área con 5 puntos por categoría + 3 estrategias</li>
+                    <li><strong>OPCIÓN B: Resolución de Problema</strong> - Aplica 5 Porqués + Ishikawa + Costo-Beneficio + Plan de implementación</li>
+                    <li><strong>OPCIÓN C: Planificación de Proyecto</strong> - Project Charter + WBS + Cronograma + Riesgos + Comunicación</li>
+                </ul>
+                <div class="text-center mt-4">
+                    <button class="cyber-btn cyber-btn-outline"><i class="fas fa-upload mr-2"></i> Subir Actividad</button>
+                </div>
+            </section>
+
+            <!-- Imágenes -->
+            <section class="text-center py-8">
+                <h4 class="orbitron mb-4" style="color: var(--purple);">🤖 Decisión Inteligente</h4>
+                <div class="team-img">
+                    <img src="https://images.unsplash.com/photo-1573497631440-4f2e8f3e3f3e?w=200&h=200&fit=crop&crop=face" alt="Estratega">
+                    <img src="https://i.imgur.com/3mP9K5n.png" alt="Androide Estratégico" style="border-color: var(--purple);">
+                    <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&h=200&fit=crop&crop=face" alt="Consultor">
+                </div>
+                <img src="https://i.imgur.com/7vK2L8p.png" alt="Android Ético" class="android-img" style="border-color: var(--purple);">
+            </section>
+        </section>
+
+        <!-- UNIDAD 4 -->
+        <section id="unit4" class="unit-section">
+            <div class="unit-header">
+                <span class="unit-badge" style="background: var(--amber);">UNIDAD 4 DE 4</span>
+                <h2 style="color: var(--amber); border-left-color: var(--amber);">Integración Total y Proyecto Final</h2>
+                <p class="text-slate-400">Integra todas las herramientas, diseña tu ecosistema de productividad y crea tu proyecto transformador</p>
+            </div>
+
+            <!-- Objetivos -->
+            <section class="cyber-card">
+                <h3 style="color: var(--amber);">🎯 Objetivos de la Unidad</h3>
+                <ul class="cyber-list">
+                    <li>Integrar todas las herramientas y técnicas aprendidas</li>
+                    <li>Diseñar tu ecosistema personal de productividad con IA</li>
+                    <li>Crear flujos de trabajo end-to-end</li>
+                    <li>Desarrollar proyecto final aplicado a tu realidad</li>
+                </ul>
+            </section>
+
+            <!-- LECCIÓN 4.1 -->
+            <section class="cyber-card">
+                <h3 style="color: var(--amber);">📖 LECCIÓN 4.1: Tu Stack Tecnológico Personalizado</h3>
+                
+                <h4>¿Qué es un "Stack" Tecnológico?</h4>
+                <p>Es el conjunto de herramientas que usas día a día, integradas para máxima eficiencia.</p>
+
+                <h4>Componentes del Stack del Administrador IA:</h4>
+                <ol class="cyber-list">
+                    <li><strong>Núcleo: Asistente IA Principal</strong><br>
+                    ChatGPT Plus / Claude Pro / Gemini Advanced<br>
+                    <em>Decisión según: presupuesto, necesidades, integraciones</em></li>
+                    <li><strong>Gestión de Tareas</strong><br>
+                    Notion / Todoist / Asana / Monday<br>
+                    <em>Decisión según: complejidad proyectos, colaboración</em></li>
+                    <li><strong>Comunicación</strong><br>
+                    Gmail + Gemini / Outlook + Copilot<br>
+                    Slack con integraciones IA</li>
+                    <li><strong>Documentación</strong><br>
+                    Notion AI / Google Docs con Gemini / Office con Copilot<br>
+                    Obsidian para notas personales</li>
+                    <li><strong>Automatización</strong><br>
+                    Zapier / Make / Power Automate<br>
+                    <em>Decisión según: presupuesto y ecosistema (Google vs Microsoft)</em></li>
+                    <li><strong>Análisis de Datos</strong><br>
+                    Google Sheets/Excel + IA<br>
+                    Looker Studio para dashboards</li>
+                    <li><strong>Reuniones</strong><br>
+                    Zoom/Teams/Meet + Otter.ai/Fireflies<br>
+                    Transcripción y resúmenes automáticos</li>
+                </ol>
+
+                <h4>Matriz de Decisión: ¿Qué Stack es para ti?</h4>
+                <table class="cyber-table">
+                    <thead><tr><th>Perfil</th><th>Stack Recomendado</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>🟢 Google-céntrico</strong></td><td>Gemini Advanced + Google Workspace + Notion + Zapier + Otter.ai</td></tr>
+                        <tr><td><strong>🔵 Microsoft-céntrico</strong></td><td>Microsoft Copilot + Office 365 + Planner/Project + Power Automate + Teams</td></tr>
+                        <tr><td><strong>🟣 Startup/Tech</strong></td><td>ChatGPT Plus + Notion (todo en uno) + Slack + Make + Loom</td></tr>
+                        <tr><td><strong>🟡 Presupuesto limitado</strong></td><td>ChatGPT gratuito + Claude gratuito + Google Workspace free + Trello/Notion Free + Zapier free</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>Integraciones Poderosas:</h4>
+                
+                <div class="cyber-card">
+                    <strong>🔗 Integración 1: Gmail + ChatGPT</strong><br>
+                    Extensión: GPT for Gmail<br>
+                    Uso: Genera respuestas contextuales sin salir de Gmail
+                </div>
+
+                <div class="cyber-card">
+                    <strong>🔗 Integración 2: Notion + IA</strong><br>
+                    Notion AI integrado<br>
+                    Uso: Genera documentos, resume páginas, extrae action items
+                </div>
+
+                <div class="cyber-card">
+                    <strong>🔗 Integración 3: Slack + Claude</strong><br>
+                    App de Claude en Slack<br>
+                    Uso: Respuestas instantáneas sin cambiar de app
+                </div>
+
+                <div class="cyber-card">
+                    <strong>🔗 Integración 4: Zapier conectando todo</strong><br>
+                    Ejemplo de Zap:<br>
+                    Gmail (nuevo correo con "urgente")<br>
+                    → Claude analiza y extrae info clave<br>
+                    → Crea tarea en Notion con prioridad alta<br>
+                    → Notifica en Slack<br>
+                    → Todo en 10 segundos automáticamente
+                </div>
+
+                <h4>Tu Dashboard de Productividad</h4>
+                <p>Crea un panel central en Notion con:</p>
+                <div class="cyber-card" style="font-family: monospace; font-size: 0.85rem;">
+                    📊 DASHBOARD ADMINISTRADOR IA<br><br>
+                    <strong>SECCIÓN 1: Quick Actions</strong><br>
+                    • Abrir ChatGPT • Abrir Notion AI • Abrir Gemini • Templates de Prompts<br><br>
+                    <strong>SECCIÓN 2: Tareas Hoy</strong><br>
+                    [Auto-sync desde Notion DB]<br>
+                    • Tarea 1 [IA: 15 min] • Tarea 2 [IA: 30 min]<br><br>
+                    <strong>SECCIÓN 3: Métricas</strong><br>
+                    Correos procesados hoy: 23<br>
+                    Tiempo ahorrado: 2.5h<br>
+                    Tareas completadas: 8/12<br><br>
+                    <strong>SECCIÓN 4: Aprendizaje</strong><br>
+                    Prompts de la semana • Nuevas técnicas • Casos exitosos
+                </div>
+
+                <h4>Rutinas Diarias con IA:</h4>
+                
+                <div class="cyber-card">
+                    <strong>🌅 RUTINA MATUTINA (8:00-8:30 AM)</strong><br>
+                    1. Abrir Dashboard Notion<br>
+                    2. IA resume correos importantes (5 min)<br>
+                    3. Revisar tareas del día, IA sugiere priorización (5 min)<br>
+                    4. IA genera agenda del día basada en calendario+tareas (5 min)<br>
+                    5. Quick standup con equipo (IA toma notas) (10 min)<br>
+                    6. Revisar resumen de IA del standup (5 min)
+                </div>
+
+                <div class="cyber-card">
+                    <strong>☀️ RUTINA MEDIODÍA (12:00-12:15 PM)</strong><br>
+                    1. IA genera reporte de avance matutino<br>
+                    2. Ajustar plan de tarde según progreso<br>
+                    3. Responder correos acumulados con asistencia IA
+                </div>
+
+                <div class="cyber-card">
+                    <strong>🌙 RUTINA VESPERTINA (5:30-6:00 PM)</strong><br>
+                    1. IA genera resumen del día<br>
+                    2. Identificar pendientes para mañana<br>
+                    3. IA prepara agenda de mañana<br>
+                    4. Archivar/organizar documentos del día<br>
+                    5. Update de proyectos en curso
+                </div>
+
+                <div class="prompt-box">
+                    <strong>💡 Actividad Práctica:</strong> Diseña tu stack tecnológico ideal. Dibuja un diagrama mostrando herramientas y cómo se conectan.
+                </div>
+            </section>
+
+            <!-- LECCIÓN 4.2 -->
+            <section class="cyber-card">
+                <h3 style="color: var(--amber);">📖 LECCIÓN 4.2: Casos de Uso Avanzados</h3>
+                
+                <h4>Más Allá de lo Básico: Aplicaciones Ninja</h4>
+                
+                <h4>CASO 1: Auditoría Interna con IA</h4>
+                <div class="cyber-card">
+                    <strong>SITUACIÓN:</strong> Debes auditar cumplimiento de políticas en 50 contratos.<br>
+                    <strong>PROCESO TRADICIONAL:</strong> 2 semanas | <strong>PROCESO IA:</strong> 2 días<br><br>
+                    <strong>FLUJO:</strong><br>
+                    1. Sube contratos a Claude (procesa PDFs grandes)<br>
+                    2. Prompt: "Revisa cada contrato contra esta checklist de cumplimiento: [LISTA]. Genera tabla con: Contrato | Cláusula | Cumple (Sí/No/Parcial) | Observaciones"<br>
+                    3. IA genera tabla completa<br>
+                    4. Tú revisas solo los "No" y "Parcial"<br>
+                    5. IA genera reporte de auditoría con recomendaciones
+                </div>
+
+                <h4>CASO 2: Onboarding de Empleado 100% Automatizado</h4>
+                <div class="cyber-card">
+                    <strong>TRIGGER:</strong> RRHH crea nuevo empleado en sistema<br><br>
+                    <strong>SECUENCIA AUTOMATIZADA:</strong><br>
+                    1. IA genera correo de bienvenida personalizado<br>
+                    2. Crea cuentas en todas las plataformas (Gmail, Slack, Notion, etc.)<br>
+                    3. Genera manual de onboarding personalizado según rol<br>
+                    4. Asigna cursos de capacitación obligatorios<br>
+                    5. Programa reuniones 1:1 con equipo<br>
+                    6. Crea checklist de primeros 30 días<br>
+                    7. Día 1: IA envía agenda del primer día<br>
+                    8. Día 30: IA genera encuesta de experiencia onboarding<br>
+                    9. Todo sin intervención manual
+                </div>
+
+                <h4>CASO 3: Negociación con Proveedores Asistida</h4>
+                <div class="cyber-card">
+                    <strong>SITUACIÓN:</strong> Negociar renovación de contrato con proveedor.<br><br>
+                    <strong>PREPARACIÓN CON IA:</strong><br>
+                    1. "Analiza historial de compras a este proveedor (últimos 3 años)"<br>
+                    2. "Compara precios vs 3 proveedores alternativos"<br>
+                    3. "Genera análisis BATNA (Best Alternative To Negotiated Agreement)"<br>
+                    4. "Crea estrategia de negociación: ancla, rango aceptable, walk-away point"<br>
+                    5. "Simula objeciones del proveedor y prepara respuestas"<br>
+                    6. "Genera plantilla de contrato con términos mejorados"<br><br>
+                    <strong>DURANTE NEGOCIACIÓN:</strong> IA en tablet: acceso a datos en tiempo real, calculadora instantánea de escenarios<br>
+                    <strong>POST-NEGOCIACIÓN:</strong> IA redacta minuta, genera contrato con términos acordados, programa seguimientos
+                </div>
+
+                <h4>CASO 4: Crisis Management con IA</h4>
+                <div class="cyber-card">
+                    <strong>SITUACIÓN:</strong> Incidente grave (fuga de datos, accidente, queja viral)<br><br>
+                    <strong>RESPUESTA IA EN 30 MINUTOS:</strong><br>
+                    1. IA analiza situación y genera reporte de impacto<br>
+                    2. Identifica stakeholders afectados<br>
+                    3. Genera 3 borradores de comunicado (conservador/moderado/transparente)<br>
+                    4. Crea cronograma de comunicación (¿quién informa a quién y cuándo?)<br>
+                    5. Predice preguntas de medios/clientes y prepara respuestas<br>
+                    6. Genera plan de acción correctiva<br>
+                    7. Diseña sistema de monitoreo post-crisis<br><br>
+                    <em>TODO en tiempo récord vs. horas/días tradicional.</em>
+                </div>
+
+                <h4>CASO 5: Restructuración Organizacional</h4>
+                <div class="cyber-card">
+                    <strong>PROYECTO:</strong> Rediseñar organigrama de empresa 100 personas<br><br>
+                    <strong>IA COMO CONSULTOR:</strong><br>
+                    FASE 1: Diagnóstico - Analiza roles, duplicidades, gaps, cuellos de botella<br>
+                    FASE 2: Diseño - Propone 3 modelos organizacionales, simula impacto, genera organigramas<br>
+                    FASE 3: Transición - Crea plan de cambio a 90 días, identifica resistencias, genera mensajes<br>
+                    FASE 4: Monitoreo - KPIs de éxito, sistema de feedback continuo
+                </div>
+
+                <h4>CASO 6: Licitaciones y RFPs con IA</h4>
+                <div class="cyber-card">
+                    <strong>SITUACIÓN:</strong> Debes responder RFP (Request for Proposal) de 60 páginas en 1 semana.<br><br>
+                    <strong>PROCESO IA:</strong><br>
+                    1. "Lee este RFP completo. Extrae: requisitos obligatorios, criterios evaluación, pesos, fechas clave"<br>
+                    2. "Genera matriz de cumplimiento: Requisito | Cumplimos | Evidencia | Puntaje estimado"<br>
+                    3. "Identifica gaps: ¿qué no cumplimos?"<br>
+                    4. "Para cada gap, propón: solución/ alianza/ exención justificada"<br>
+                    5. "Genera outline de propuesta técnica"<br>
+                    6. "Redacta secciones de la propuesta (IA genera, humano revisa)"<br>
+                    7. "Optimiza propuesta para maximizar puntaje según criterios"<br>
+                    8. "Genera executive summary ganador"<br><br>
+                    <strong>RESULTADO:</strong> Propuesta competitiva en 3 días vs. 2 semanas.
+                </div>
+
+                <h4>CASO 7: Planificación de Recursos (Capacity Planning)</h4>
+                <div class="cyber-card">
+                    <strong>SITUACIÓN:</strong> Proyectar necesidades de personal para próximo año.<br><br>
+                    <strong>IA ANALIZA:</strong> Datos históricos de carga de trabajo, proyectos confirmados, tendencias estacionales, tasas de crecimiento<br><br>
+                    <strong>IA GENERA:</strong><br>
+                    1. Forecast de necesidades por mes<br>
+                    2. Recomendación: contratar vs outsourcing vs redistribuir<br>
+                    3. Timing óptimo de contrataciones<br>
+                    4. Perfiles necesarios (job descriptions)<br>
+                    5. Presupuesto proyectado<br>
+                    6. Escenarios: crecimiento agresivo/moderado/conservador
+                </div>
+
+                <div class="prompt-box">
+                    <strong>💡 Actividad Práctica:</strong> Elige uno de estos 7 casos. Simula el proceso con un problema ficticio o real de tu área. Documenta cómo usarías IA paso a paso.
+                </div>
+            </section>
+
+            <!-- LECCIÓN 4.3 -->
+            <section class="cyber-card">
+                <h3 style="color: var(--amber);">📖 LECCIÓN 4.3: Diseño de tu Sistema Personal de Productividad</h3>
+                
+                <h4>Getting Things Done (GTD) + IA</h4>
+                <p>Sistema integral para nunca olvidar nada y siempre saber qué hacer.</p>
+
+                <h4>Componentes del Sistema:</h4>
+                
+                <h4>1. INBOX (Bandeja de Entrada Universal)</h4>
+                <p>Todo llega a UN solo lugar: Correos → Gmail, Ideas → Nota rápida en Notion, Tareas → Inbox de Notion, Mensajes → Slack/WhatsApp</p>
+
+                <h4>2. CAPTURA (Registro Instantáneo)</h4>
+                <p>Herramientas de captura rápida: Vocal: Otter.ai (transcribe y envía a Notion), Visual: Screenshot + IA extrae texto, Texto: Quick note en Notion con template IA</p>
+
+                <h4>3. CLARIFICACIÓN (IA hace el trabajo pesado)</h4>
+                <div class="prompt-box">
+                    IA procesa inbox diariamente:<br>
+                    PROMPT: "Clasifica estos 20 items en: Accionable (hacer) / Referencia (archivar) / Delegable (asignar) / Eliminar"<br><br>
+                    Para cada item en inbox, IA responde:<br>
+                    1. ¿Es accionable? 2. ¿Cuál es la próxima acción concreta?<br>
+                    3. ¿Cuánto tiempo tomará? (estimación) 4. ¿Cuál es la prioridad?<br>
+                    5. ¿Tiene deadline? 6. ¿A qué proyecto/área pertenece?<br><br>
+                    <strong>TÚ solo revisas y apruebas.</strong>
+                </div>
+
+                <h4>4. ORGANIZACIÓN (Estructura Automática)</h4>
+                <div class="cyber-card" style="font-family: monospace; font-size: 0.85rem;">
+                    BASE DE DATOS NOTION:<br>
+                    📁 PROYECTOS<br>
+                    - Cada proyecto con: objetivo, deadline, siguiente acción<br>
+                    - IA genera checklist automática para cada proyecto nuevo<br><br>
+                    📁 ÁREAS DE RESPONSABILIDAD<br>
+                    - Trabajo / Familia / Salud / Aprendizaje / Finanzas<br>
+                    - IA distribuye tareas por área<br><br>
+                    📁 RECURSOS<br>
+                    - Documentos de referencia • Templates • Biblioteca de prompts<br><br>
+                    📁 ARCHIVO<br>
+                    - Proyectos completados<br>
+                    - IA los archiva automáticamente cuando se marcan completos
+                </div>
+
+                <h4>5. REVISIÓN (IA como Coach)</h4>
+                <ul class="cyber-list">
+                    <li><strong>REVISIÓN DIARIA (5 min):</strong> IA genera: "Top 3 tareas de hoy basadas en deadlines y prioridades"</li>
+                    <li><strong>REVISIÓN SEMANAL (30 min):</strong> IA genera reporte: ✅ Completadas, ⏱ Promedio tiempo, 📊 Distribución por área, 🎯 Progreso proyectos, 🚨 Tareas en riesgo, 💡 Recomendaciones</li>
+                    <li><strong>REVISIÓN MENSUAL (1 hora):</strong> IA genera: Análisis de productividad, Identificación de patrones, Proyectos estancados, Sugerencias de mejora</li>
+                </ul>
+
+                <h4>6. EJECUCIÓN (Time Blocking con IA)</h4>
+                <div class="prompt-box">
+                    IA genera tu calendario ideal:<br>
+                    PROMPT:<br>
+                    "Tengo estas 12 tareas pendientes para esta semana: [LISTA CON TIEMPO ESTIMADO Y PRIORIDAD]<br>
+                    Mi calendario tiene estos bloques libres: [BLOQUES DE TIEMPO DISPONIBLES]<br>
+                    Genera calendario óptimo considerando:<br>
+                    - Energía alta AM → Tareas complejas<br>
+                    - Post-almuerzo → Tareas administrativas<br>
+                    - Viernes PM → Revisión y planificación<br>
+                    - Buffer de 25% para imprevistos<br>
+                    - Batch de tareas similares<br>
+                    Output: Calendario en formato de tabla"
+                </div>
+
+                <h4>Técnicas de Productividad Potenciadas por IA:</h4>
+                
+                <div class="cyber-card">
+                    <strong>🍅 TÉCNICA 1: Pomodoro Inteligente</strong><br>
+                    IA ajusta duraciones según tarea:<br>
+                    • Análisis complejo: 45 min + 15 descanso<br>
+                    • Correos: 25 min + 5 descanso<br>
+                    • Reuniones: sin pomodoro<br>
+                    IA sugiere breaks: "Has estado 2h en pantalla, toma break de 10 min"
+                </div>
+
+                <div class="cyber-card">
+                    <strong>🐸 TÉCNICA 2: Eat That Frog (Lo difícil primero)</strong><br>
+                    IA identifica tu "frog" diario:<br>
+                    "De tus tareas de hoy, la más importante y desafiante es [X]. Hazla PRIMERA."
+                </div>
+
+                <div class="cyber-card">
+                    <strong>⚡ TÉCNICA 3: Energy Management</strong><br>
+                    IA aprende tus patrones:<br>
+                    "Históricamente eres más productivo 9-11 AM. Agenda tareas complejas en ese horario."<br>
+                    IA sugiere breaks estratégicos: "Llevas 3h sin moverte. Toma break de 5 min caminando."
+                </div>
+
+                <div class="cyber-card">
+                    <strong>📦 TÉCNICA 4: Batching</strong><br>
+                    IA agrupa tareas similares:<br>
+                    "Tienes 8 correos por responder. Bloque de 30 min a las 2 PM para responder todos de una vez."
+                </div>
+
+                <h4>Dashboard Personal de Productividad:</h4>
+                <div class="cyber-card" style="text-align: center; background: linear-gradient(135deg, rgba(245,158,11,0.1), rgba(6,182,212,0.1));">
+                    <strong>📊 MI PRODUCTIVIDAD HOY</strong><br><br>
+                    <strong>FOCUS TIME</strong><br>
+                    Meta: 4 horas | Real: 3.2h ⚠ (80%)<br><br>
+                    <strong>TAREAS</strong><br>
+                    Completadas: 7/10 | En progreso: 2 | Bloqueadas: 1 🚨<br><br>
+                    <strong>TIEMPO AHORRADO</strong><br>
+                    Por IA hoy: 1.8h 🎯 | Esta semana: 7.5h | Este mes: 28h<br><br>
+                    <strong>INSIGHTS</strong><br>
+                    • Interrupciones ↑20% • Mejor hora: 9-10 AM<br>
+                    • Sugerencia: Bloquear calendario AM
+                </div>
+
+                <h4>Gamificación + IA:</h4>
+                <div class="cyber-card">
+                    <strong>SISTEMA DE PUNTOS:</strong><br>
+                    • Tarea completada on-time: +10 pts<br>
+                    • Deep work 1h sin interrupciones: +25 pts<br>
+                    • Proyecto finalizado: +100 pts<br>
+                    • Revisión semanal hecha: +50 pts<br><br>
+                    <strong>IA rastrea puntos y otorga badges:</strong><br>
+                    🏆 "Semana Perfecta" (todas tareas completadas)<br>
+                    🔥 "Racha de 7 días" (productividad constante)<br>
+                    ⚡ "Velocista" (10 tareas en 1 día)<br><br>
+                    <strong>IA genera reporte motivacional:</strong><br>
+                    "¡Excelente semana! Completaste 95% de tareas. Estás en el top 10% de usuarios."
+                </div>
+
+                <div class="prompt-box">
+                    <strong>💡 Actividad Práctica:</strong> Diseña tu sistema personal de productividad. Dibuja un diagrama de flujo de cómo capturarás, procesarás y ejecutarás tareas usando IA.
+                </div>
+            </section>
+
+            <!-- LECCIÓN 4.4 -->
+            <section class="cyber-card">
+                <h3 style="color: var(--amber);">📖 LECCIÓN 4.4: El Futuro del Administrador IA</h3>
+                
+                <h4>Tendencias Emergentes (2024-2026)</h4>
+                
+                <h4>1. Agentes IA Autónomos</h4>
+                <div class="myth-reality">
+                    <div class="myth">AHORA: Tú le pides a ChatGPT que haga algo</div>
+                    <div class="reality">FUTURO: "Agentes" que ejecutan tareas completas sin supervisión<br><br>
+                    EJEMPLO: "Encuentra 3 opciones de software de facturación, compara precios, genera cuadro comparativo, agenda demos con top 2, y recomienda cuál comprar"<br>
+                    El agente hace TODO eso solo. Tú solo apruebas la compra final.</div>
+                </div>
+
+                <h4>2. IA Multimodal (Voz + Imagen + Texto)</h4>
+                <p>Podrás hablarle a tu IA mostrándole tu pantalla:<br>
+                <em>"Mira esta hoja de Excel, explícame qué está mal en la fórmula de la columna F"</em><br>
+                IA responde vocalmente mientras resalta la celda problemática.</p>
+
+                <h4>3. IA Personalizada (Entrenada en tus datos)</h4>
+                <p><strong>FUTURO:</strong> Tu IA conoce: Todos tus procesos internos, Histórico de decisiones, Estilo de comunicación de tu jefe, Políticas de la empresa<br>
+                Pregunta: <em>"¿Cómo justificaría [JEFE] esta inversión?"</em><br>
+                IA responde EXACTAMENTE como él lo haría porque aprendió de emails previos.</p>
+
+                <h4>4. Automatización Total de Workflows</h4>
+                <div class="prompt-box">
+                    <strong>EJEMPLO:</strong><br>
+                    "IA, gestiona el proceso de onboarding de principio a fin"<br><br>
+                    IA:<br>
+                    1. Detecta nuevo empleado en sistema RRHH<br>
+                    2. Genera toda la documentación<br>
+                    3. Crea cuentas<br>
+                    4. Coordina con IT, Admin, Supervisor<br>
+                    5. Hace seguimiento<br>
+                    6. Reporta progreso<br>
+                    7. Escala problemas solo si es necesario<br><br>
+                    <strong>CERO intervención humana en el "happy path".</strong>
+                </div>
+
+                <h4>5. Realidad Aumentada + IA</h4>
+                <p><strong>ESCENARIO:</strong> Entras a almacén con lentes AR<br>
+                IA muestra:<br>
+                • Nivel de stock en tiempo real<br>
+                • Productos que vencen pronto<br>
+                • Órdenes de reabastecimiento sugeridas<br>
+                • Ruta óptima para picking<br>
+                <em>Todo visual, manos libres.</em></p>
+
+                <h4>Habilidades del Administrador del Futuro:</h4>
+                <ol class="cyber-list">
+                    <li><strong>HABILIDAD 1: Prompt Engineering Avanzado</strong><br>
+                    Ya no basta "escribe un correo". Necesitas dominar prompts complejos, cadenas de pensamiento, few-shot learning. Los mejores "prompters" serán tan valiosos como programadores.</li>
+                    <li><strong>HABILIDAD 2: Gestión de Agentes IA</strong><br>
+                    Pasas de ejecutor a supervisor de agentes. Tu trabajo: definir objetivos, validar outputs, optimizar procesos.</li>
+                    <li><strong>HABILIDAD 3: Análisis Crítico de Outputs IA</strong><br>
+                    La IA genera 1000 palabras en segundos. Tú debes detectar: sesgos, errores, alucinaciones, falta de contexto. Pensamiento crítico > velocidad de ejecución.</li>
+                    <li><strong>HABILIDAD 4: Ética y Gobernanza de IA</strong><br>
+                    Decisiones difíciles: ¿Hasta dónde automatizar? ¿Cómo proteger privacidad? ¿Qué decisiones deben quedar en humanos? Necesitas criterio ético sólido.</li>
+                    <li><strong>HABILIDAD 5: Aprendizaje Continuo</strong><br>
+                    La IA cambia cada 3-6 meses. Debes mantenerte actualizado: Newsletters, Comunidades, Experimentación constante.</li>
+                </ol>
+
+                <h4>Preparándote para el Futuro:</h4>
+                
+                <h4>Plan de Acción 90 Días:</h4>
+                <ul class="cyber-list">
+                    <li><strong>MES 1: Fundamentos</strong><br>
+                    Dominar 1 asistente IA (ChatGPT/Claude/Gemini)<br>
+                    Crear biblioteca de 20 prompts para tu trabajo<br>
+                    Automatizar 1 tarea repetitiva</li>
+                    <li><strong>MES 2: Integración</strong><br>
+                    Conectar IA con tus herramientas principales<br>
+                    Crear 2 flujos automatizados (Zapier/Make)<br>
+                    Medir tiempo ahorrado</li>
+                    <li><strong>MES 3: Avanzado</strong><br>
+                    Diseñar sistema completo de productividad<br>
+                    Capacitar a 2 colegas en IA<br>
+                    Documentar mejores prácticas de tu área</li>
+                </ul>
+
+                <h4>Plan de Acción 1 Año:</h4>
+                <ul class="cyber-list">
+                    <li><strong>TRIMESTRE 1: Maestría Individual</strong> - Dominas IA para tu trabajo</li>
+                    <li><strong>TRIMESTRE 2: Expansión de Equipo</strong> - Entrenas a tu equipo, Estandarizas procesos con IA</li>
+                    <li><strong>TRIMESTRE 3: Transformación de Área</strong> - Tu departamento es referente en IA, Generas valor medible</li>
+                    <li><strong>TRIMESTRE 4: Liderazgo Organizacional</strong> - Consultor interno de IA, Proyectos de transformación digital</li>
+                </ul>
+
+                <h4>Tu Ventaja Competitiva:</h4>
+                <div class="prompt-box" style="border-left-color: var(--amber);">
+                    <strong>En 2-3 años habrá 2 tipos de administradores:</strong><br><br>
+                    <strong>🟢 TIPO A:</strong> Usa IA como expert, 10x más productivo, roles estratégicos, alto valor.<br><br>
+                    <strong>🔴 TIPO B:</strong> No adoptó IA, limitado a tareas manuales, eventualmente reemplazado.<br><br>
+                    <strong>Tú decides en qué tipo quieres estar.</strong><br><br>
+                    Este curso te posiciona en TIPO A. Ahora depende de ti seguir practicando.
+                </div>
+
+                <div class="prompt-box">
+                    <strong>💡 Actividad Práctica:</strong> Escribe tu visión: ¿Cómo será tu trabajo en 2 años usando IA? ¿Qué tareas dejarás de hacer? ¿Qué nuevo valor aportarás? (1 página)
+                </div>
+            </section>
+
+            <!-- Evaluación Final -->
+            <section class="cyber-card" style="border-color: var(--amber);">
+                <h3 style="color: var(--amber);">✅ EVALUACIÓN FINAL DEL CURSO</h3>
+                <p class="badge" style="background: var(--amber); color: #000;">20 preguntas - 70% aprobación</p>
+                <p><em>Cubre fundamentos, automatización, toma de decisiones e integración</em></p>
+                <div class="text-center mt-4">
+                    <button class="cyber-btn"><i class="fas fa-play mr-2"></i> Iniciar Evaluación Final</button>
+                </div>
+            </section>
+
+            <!-- PROYECTO FINAL -->
+            <section class="cyber-card" style="border: 3px solid var(--amber); background: linear-gradient(135deg, rgba(245,158,11,0.1), transparent);">
+                <h3 style="color: var(--amber); border-left-color: var(--amber);">🎯 PROYECTO FINAL</h3>
+                <p class="orbitron text-center" style="font-size: 1.2rem; color: var(--amber);">Transformación Administrativa con IA - Proyecto Integrador</p>
+                
+                <h4>Objetivo:</h4>
+                <p>Diseñar e implementar una solución completa de IA para un problema real de tu área administrativa.</p>
+
+                <h4>PARTE 1: Diagnóstico (20%)</h4>
+                <ul class="cyber-list">
+                    <li>Descripción del problema (1 párrafo): ¿Qué está fallando? ¿A quiénes afecta?</li>
+                    <li>Impacto actual (datos cuantitativos): Tiempo perdido, Costo estimado, Errores frecuentes</li>
+                    <li>¿Por qué no se ha resuelto antes? (Falta de tiempo, conocimiento, resistencia, etc.)</li>
+                </ul>
+
+                <h4>PARTE 2: Solución con IA (40%)</h4>
+                <ul class="cyber-list">
+                    <li><strong>2.1 Herramientas Seleccionadas:</strong> Asistente IA principal + complementarias + justificación</li>
+                    <li><strong>2.2 Flujo de Trabajo Diseñado:</strong> Diagrama con TRIGGER → ACCIONES → RESULTADO</li>
+                    <li><strong>2.3 Prompts Clave:</strong> Documenta 3-5 prompts principales con contexto, tarea, formato, restricciones</li>
+                    <li><strong>2.4 Integraciones:</strong> ¿Qué sistemas conectan? ¿Cómo? (API, Zapier, manual)</li>
+                </ul>
+
+                <h4>PARTE 3: Implementación (20%)</h4>
+                <ul class="cyber-list">
+                    <li><strong>3.1 Prueba de Concepto:</strong> Implementa 1 semana, procesa 10 casos reales, documenta resultados</li>
+                    <li><strong>3.2 Evidencias:</strong> Screenshots de prompts, outputs de IA, comparación IA vs tradicional</li>
+                    <li><strong>3.3 Ajustes:</strong> ¿Qué funcionó? ¿Qué ajustar? Versión optimizada</li>
+                </ul>
+
+                <h4>PARTE 4: Resultados e Impacto (20%)</h4>
+                <ul class="cyber-list">
+                    <li><strong>4.1 Métricas Cuantitativas:</strong> Tabla Antes/Después/Mejora (tiempo, errores, costo, volumen)</li>
+                    <li><strong>4.2 Beneficios Cualitativos:</strong> Reducción de frustración, satisfacción del equipo, experiencia de clientes</li>
+                    <li><strong>4.3 ROI:</strong> Inversión vs Retorno = ROI% y Payback period</li>
+                </ul>
+
+                <h4>PARTE 5: Escalamiento y Futuro (10%)</h4>
+                <ul class="cyber-list">
+                    <li><strong>5.1 Roadmap de Expansión:</strong> Corto (1-3m), Mediano (3-6m), Largo plazo (6-12m)</li>
+                    <li><strong>5.2 Capacitación del Equipo:</strong> ¿Quiénes? Plan de entrenamiento, materiales</li>
+                    <li><strong>5.3 Sostenibilidad:</strong> Mantenimiento, responsable, presupuesto anual</li>
+                </ul>
+
+                <h4>Formato de Entrega:</h4>
+                <ul class="cyber-list">
+                    <li>📄 Documento Principal: PDF o Google Docs, 8-12 páginas, formato profesional</li>
+                    <li>📎 Anexos: Screenshots, Templates de prompts, Datos de métricas</li>
+                    <li>🎤 Presentación (Opcional): 10 slides, 5 minutos, problema → solución → resultados → futuro</li>
+                </ul>
+
+                <h4>Criterios de Evaluación:</h4>
+                <table class="cyber-table">
+                    <thead><tr><th>Criterio</th><th>Peso</th><th>Descripción</th></tr></thead>
+                    <tbody>
+                        <tr><td>Relevancia del Problema</td><td>10%</td><td>¿Es un problema real e importante?</td></tr>
+                        <tr><td>Diseño de Solución</td><td>25%</td><td>¿La solución usa IA efectivamente?</td></tr>
+                        <tr><td>Calidad de Prompts</td><td>15%</td><td>¿Los prompts son claros y efectivos?</td></tr>
+                        <tr><td>Implementación</td><td>20%</td><td>¿Se probó realmente la solución?</td></tr>
+                        <tr><td>Resultados Medibles</td><td>20%</td><td>¿Hay datos concretos de mejora?</td></tr>
+                        <tr><td>Presentación</td><td>10%</td><td>¿Documento profesional y claro?</td></tr>
+                    </tbody>
+                </table>
+
+                <h4>Ejemplos de Proyectos:</h4>
+                <ul class="cyber-list">
+                    <li>✅ <strong>Automatización de Facturación:</strong> 50 facturas/mes: 3h → 20 min (93% reducción)</li>
+                    <li>✅ <strong>Onboarding de Empleados:</strong> Proceso manual 2 días → 4 horas automatizado, 0 errores</li>
+                    <li>✅ <strong>Gestión de Quejas:</strong> Clasificación + respuestas con IA: 48h → 2h, satisfacción +40%</li>
+                </ul>
+
+                <div class="prompt-box" style="border-left-color: var(--amber);">
+                    <strong>💡 TIPS PARA EL ÉXITO:</strong><br>
+                    ✅ Empieza pequeño: No intentes automatizar todo de una vez<br>
+                    ✅ Mide todo: Antes y después, con datos reales<br>
+                    ✅ Itera: Primera versión no será perfecta, ajusta<br>
+                    ✅ Documenta: Cada prompt, cada ajuste, cada aprendizaje<br>
+                    ✅ Sé realista: No todos los procesos se pueden automatizar 100%
+                </div>
+
+                <div class="text-center mt-6">
+                    <button class="cyber-btn" style="background: linear-gradient(135deg, var(--amber), #fbbf24);"><i class="fas fa-rocket mr-2"></i> Comenzar Proyecto Final</button>
+                </div>
+            </section>
+
+            <!-- Certificación -->
+            <section class="cyber-card text-center" style="border: 2px dashed var(--amber);">
+                <h4 style="color: var(--amber);">🎓 CERTIFICACIÓN</h4>
+                <p><strong>Requisitos para Aprobar:</strong></p>
+                <ul class="cyber-list" style="display: inline-block; text-align: left;">
+                    <li>✅ Evaluación Unidad 1: Mínimo 70% (7/10)</li>
+                    <li>✅ Evaluación Unidad 2: Mínimo 70% (7/10)</li>
+                    <li>✅ Evaluación Unidad 3: Mínimo 70% (7/10)</li>
+                    <li>✅ Evaluación Final: Mínimo 70% (14/20)</li>
+                    <li>✅ Proyecto Final: Mínimo 70/100 puntos</li>
+                </ul>
+                <p class="mt-4"><strong>Puntaje Final:</strong> Evaluaciones Unidades 1-3: 30% | Evaluación Final: 20% | Proyecto Final: 50%</p>
+                <p><em>Certificado Digital incluye: Nombre, Título del curso, Fecha, Puntaje, Habilidades, Código QR de verificación</em></p>
+            </section>
+
+            <!-- Recursos Adicionales -->
+            <section class="cyber-card">
+                <h4>📚 RECURSOS ADICIONALES</h4>
+                
+                <h4>Biblioteca de Prompts (100+ prompts listos para usar)</h4>
+                <ul class="cyber-list">
+                    <li>📧 <strong>Categoría: Correos</strong> - Solicitud formal, Recordatorio de pago, Confirmación, Actualización, Respuesta a queja [+15 más]</li>
+                    <li>📄 <strong>Categoría: Documentos</strong> - Acta de reunión, Reporte semanal, Memorando, Procedimiento, Política [+15 más]</li>
+                    <li>📊 <strong>Categoría: Análisis</strong> - FODA, Evaluación de opciones, Análisis Excel, Proyección presupuesto, Identificación riesgos [+15 más]</li>
+                    <li>📋 <strong>Categoría: Proyectos</strong> - Project Charter, WBS, Plan comunicación, Análisis stakeholders, Lecciones aprendidas [+15 más]</li>
+                    <li>💡 <strong>Categoría: Creatividad</strong> - Brainstorming, Resolución problemas, Innovación procesos, Mejora continua, Pensamiento lateral [+10 más]</li>
+                </ul>
+
+                <h4>Templates de Notion (Descargar)</h4>
+                <ul class="cyber-list">
+                    <li>📊 Dashboard de Productividad IA</li>
+                    <li>💾 Base de Datos de Prompts</li>
+                    <li>✅ Gestor de Proyectos + IA</li>
+                    <li>🔄 Sistema GTD con IA</li>
+                    <li>📚 Biblioteca de Aprendizaje IA</li>
+                </ul>
+
+                <h4>Checklist de Implementación Post-Curso</h4>
+                <ul class="cyber-list">
+                    <li><strong>SEMANA 1:</strong> Elegir asistente IA principal, Crear cuentas, Instalar extensiones, Configurar Notion</li>
+                    <li><strong>SEMANA 2:</strong> Crear biblioteca de 10 prompts, Automatizar primera tarea, Medir tiempo ahorrado</li>
+                    <li><strong>SEMANA 3:</strong> Crear primer flujo automatizado, Integrar IA con calendario, Configurar sistema de captura</li>
+                    <li><strong>SEMANA 4:</strong> Implementar dashboard, Establecer rutinas diarias, Capacitar a 1 colega</li>
+                    <li><strong>MES 2:</strong> Optimizar flujos, Añadir 3 automatizaciones, Documentar mejores prácticas</li>
+                    <li><strong>MES 3:</strong> Evaluar ROI total, Presentar resultados, Planear expansión a equipo</li>
+                </ul>
+            </section>
+
+            <!-- Cierre -->
+            <section class="text-center py-12">
+                <div class="cyber-card" style="background: linear-gradient(135deg, rgba(245,158,11,0.2), rgba(6,182,212,0.2)); border: 2px solid var(--amber);">
+                    <h4 class="orbitron" style="color: var(--amber); font-size: 1.5rem;">🎉 FELICITACIONES</h4>
+                    <p class="text-lg mt-2">Has completado el curso <strong>"IA para Administradores"</strong></p>
+                    <p class="mt-4">Ahora posees:</p>
+                    <ul class="cyber-list" style="display: inline-block; text-align: left;">
+                        <li>✅ Dominio de herramientas de IA generativa</li>
+                        <li>✅ Capacidad de automatizar tareas administrativas</li>
+                        <li>✅ Habilidades de análisis de datos con IA</li>
+                        <li>✅ Sistema personal de productividad potenciado por IA</li>
+                        <li>✅ Conocimiento de ética y buenas prácticas</li>
+                        <li>✅ Visión del futuro del trabajo administrativo</li>
+                    </ul>
+                    <p class="mt-6"><strong>Próximos Pasos:</strong></p>
+                    <ol class="cyber-list" style="display: inline-block; text-align: left;">
+                        <li>Implementa lo aprendido inmediatamente</li>
+                        <li>Experimenta diariamente con nuevos casos de uso</li>
+                        <li>Comparte conocimiento con tu equipo</li>
+                        <li>Mantente actualizado (la IA evoluciona rápido)</li>
+                        <li>Únete a comunidades de práctica</li>
+                    </ol>
+                    <div class="prompt-box mt-6" style="border-left-color: var(--amber);">
+                        <strong>💭 Recuerda:</strong><br>
+                        <em>"La IA no va a quitarte el trabajo. Te lo va a quitar alguien que sabe usar IA mejor que tú."</em><br><br>
+                        <strong>¡Ahora TÚ eres esa persona! 🚀</strong>
+                    </div>
+                    <p class="mt-4 text-sm text-slate-400">Contacto y Soporte: Email del instructor | Comunidad de Alumni | Sesiones de Q&A mensuales</p>
+                    <p class="mt-2 font-bold" style="color: var(--amber);">¡Mucho éxito en tu transformación administrativa con IA! 🎯</p>
+                </div>
+            </section>
+
+            <!-- Imágenes -->
+            <section class="text-center py-8">
+                <h4 class="orbitron mb-4" style="color: var(--amber);">🤖 Tu Futuro con IA</h4>
+                <div class="team-img">
+                    <img src="https://images.unsplash.com/photo-1573497019238-1e4f2f5b7c8e?w=200&h=200&fit=crop&crop=face" alt="Líder IA">
+                    <img src="https://i.imgur.com/2nR8K9p.png" alt="Androide Futuro" style="border-color: var(--amber);">
+                    <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=200&h=200&fit=crop&crop=face" alt="Estratega">
+                </div>
+                <img src="https://i.imgur.com/4vK2L7p.png" alt="Android Integración" class="android-img" style="border-color: var(--amber);">
+            </section>
+        </section>
+
+    </main>
+
+    <!-- Chatbot Flotante - SOLO SE ABRE AL PULSAR -->
+    <button onclick="toggleChat()" class="bot-trigger" title="Profesor Virtual IA">
+        <img src="https://i.imgur.com/FwSvlok.jpeg" alt="Profesor Virtual IA">
+    </button>
+
+    <div id="chat-window" class="w-[90vw] md:w-[400px] bg-[#11111a] rounded-[2rem] shadow-2xl border border-[#ffe082]/30 overflow-hidden">
+        <div class="bg-gradient-to-r from-[#ffe082] to-[#f59e0b] p-4 text-black flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-black/20 rounded-full flex items-center justify-center text-xl">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div>
+                    <p class="font-bold text-sm uppercase tracking-tighter">Prof. Virtual IA</p>
+                    <p class="text-[9px] opacity-80 font-bold uppercase tracking-widest">Curso Completo</p>
+                </div>
+            </div>
+            <button onclick="toggleChat()" class="hover:rotate-90 transition duration-300">
+                <i class="fa-solid fa-xmark text-2xl"></i>
+            </button>
+        </div>
+        
+        <div id="chat-content" class="h-[400px] overflow-y-auto p-4 space-y-3 bg-[#0a0a0f] text-xs">
+            <div class="chat-msg-bot">
+                👋 ¡Hola! Soy tu <strong>Profesor Virtual del Curso IA para Administradores</strong>. Estoy aquí para ayudarte con:<br><br>
+                • <strong>Unidad 1:</strong> Fundamentos de IA, prompts, herramientas<br>
+                • <strong>Unidad 2:</strong> Automatización de correos, documentos, flujos<br>
+                • <strong>Unidad 3:</strong> Toma de decisiones, proyectos, ética<br>
+                • <strong>Unidad 4:</strong> Integración, productividad, proyecto final<br><br>
+                <em>¿En qué unidad o tema necesitas ayuda hoy?</em>
+            </div>
+        </div>
+
+        <div id="chat-input-area" class="p-4 bg-[#11111a] border-t border-white/10 flex gap-2">
+            <input type="text" id="user-input" placeholder="Pregunta sobre el curso..." 
+                   class="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2 outline-none focus:ring-1 focus:ring-[#ffe082] text-white text-sm">
+            <button onclick="handleMessage()" class="bg-[#ffe082] text-black w-10 h-10 rounded-xl flex items-center justify-center shadow-lg hover:bg-yellow-200 transition">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ===== NAVEGACIÓN DE UNIDADES =====
+        function showUnit(unitNumber) {
+            // Ocultar todas las unidades
+            document.querySelectorAll('.unit-section').forEach(unit => {
+                unit.classList.remove('active');
+            });
+            // Mostrar la unidad seleccionada
+            document.getElementById('unit' + unitNumber).classList.add('active');
+            
+            // Actualizar botones de navegación
+            document.querySelectorAll('.nav-btn').forEach((btn, index) => {
+                btn.classList.toggle('active', index + 1 === unitNumber);
+            });
+            
+            // Scroll suave al top
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // ===== BARRA DE PROGRESO =====
+        window.addEventListener('scroll', () => {
+            const scrollTop = document.documentElement.scrollTop;
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (scrollTop / scrollHeight) * 100;
+            document.getElementById('progressBar').style.width = scrolled + '%';
+        });
+
+        // ===== CHATBOT - SOLO SE ABRE AL PULSAR =====
+        function toggleChat() { 
+            document.getElementById('chat-window').classList.toggle('active'); 
+        }
+
+        function appendMsg(text, isUser = false) {
+            const content = document.getElementById('chat-content');
+            const msg = document.createElement('div');
+            msg.className = isUser ? 'chat-msg-user' : 'chat-msg-bot';
+            msg.innerHTML = text;
+            content.appendChild(msg);
+            content.scrollTop = content.scrollHeight;
+        }
+
+        // ===== BASE DE CONOCIMIENTO COMPLETA DEL CURSO =====
+        const courseKnowledge = {
+            // Unidad 1
+            "qué es ia": "La Inteligencia Artificial es la capacidad de las máquinas para realizar tareas que normalmente requieren inteligencia humana: escribir, analizar, decidir, planificar y aprender.",
+            "tipos de ia": "4 tipos principales: 1) IA Generativa (crea contenido: ChatGPT, Claude), 2) IA de Análisis (procesa datos), 3) IA de Automatización (ejecuta tareas repetitivas), 4) IA Conversacional (chatbots).",
+            "beneficios ia": "Reduce tareas repetitivas 70%, velocidad 10x en documentos, análisis de datos en segundos, disponibilidad 24/7, cero errores en cálculos.",
+            "chatgpt": "ChatGPT de OpenAI es el asistente más versátil. Versión gratuita: GPT-3.5. Premium: GPT-4 con análisis de archivos.",
+            "prompt": "Un prompt es la instrucción para la IA. Fórmula perfecta: [CONTEXTO] + [TAREA] + [FORMATO] + [RESTRICCIONES]. Ej: 'Soy administrador de logística. Escribe correo para proveedores sobre facturas vencidas. Tono cordial pero firme. Máx 150 palabras.'",
+            "regla de oro": "La Regla de Oro: 'Si un humano no entendería tu instrucción, la IA tampoco'. Sé claro, específico y proporciona contexto.",
+            "chain of thought": "Chain of Thought: Pide a la IA que 'explique su razonamiento paso a paso'. Mejora calidad y precisión de respuestas.",
+            "herramientas gratis": "Empieza con: ChatGPT gratuito, Gemini (si usas Gmail) y Notion AI (20 consultas gratis). Cubren 90% de necesidades administrativas.",
+            "mitos ia": "❌ MITO: 'La IA reemplazará a los administradores' ✅ REALIDAD: La IA potencia a los administradores. ❌ MITO: 'Necesitas ser programador' ✅ REALIDAD: Las herramientas son tan fáciles como usar WhatsApp.",
+            
+            // Unidad 2
+            "automatizar correos": "Para automatizar correos: Usa prompts con [CONTEXTO]+[TAREA]+[FORMATO]+[RESTRICCIONES], crea plantillas con variables [NOMBRE], [FECHA], usa IA para borradores y tú solo revisas. Ahorro: 3-4h/día → 30-45 min.",
+            "acta reunion": "Proceso: 1) Graba reunión, 2) Transcribe con Otter.ai/Fireflies, 3) Prompt: 'Convierte esta transcripción en acta formal con: fecha, asistentes, puntos, decisiones, action items, próxima reunión. Formato profesional, máx 2 páginas.'",
+            "reporte semanal": "Usa: 'Genera reporte [PERIODO] de [ÁREA] con: Resumen Ejecutivo, Actividades Principales, Indicadores Clave, Desafíos, Próximos Pasos. Tono profesional, formato ejecutivo.'",
+            "analizar datos": "Sube tu Excel/CSV a ChatGPT Plus (Code Interpreter) y pregunta en lenguaje natural: '¿Cuál es la tendencia de ventas?', 'Identifica productos con mejor desempeño', 'Genera recomendaciones'.",
+            "workflow": "Un workflow es: TRIGGER (disparador) → ACTION 1 → ACTION 2 → RESULTADO. Ej: Correo con factura → IA extrae datos → Registra en Sheets → Alerta si vence pronto.",
+            "zapier": "Zapier conecta 5000+ apps sin código. Para facturas: Gmail (trigger) → IA extrae datos → Google Sheets (registro) → Notificación. Configura en 10 minutos.",
+            "roi automatizacion": "ROI ejemplo: Tarea de 10 min/día automatizada = 0 min. Ahorro anual: 10min × 250 días = 42 horas = 1 semana de trabajo. ¡Inversión mínima, retorno máximo!",
+            "pareto inventario": "Principio Pareto 80/20: Identifica el 20% de productos que generan 80% de ingresos. Prompt: 'Analiza inventario. Identifica: stock crítico, exceso, Top 20% por ingresos, recomendaciones de reorden.'",
+            
+            // Unidad 3
+            "foda": "Análisis FODA: Fortalezas (internas positivas), Oportunidades (externas positivas), Debilidades (internas negativas), Amenazas (externas negativas). Prompt completo en Lección 3.1.",
+            "5 porques": "Técnica Toyota: Preguntas '¿Por qué?' sucesivamente hasta llegar a la causa raíz. Ej: Problema → ¿Por qué? → Respuesta 1 → ¿Por qué? → Respuesta 2... hasta causa raíz → Solución concreta.",
+            "ruta critica": "En gestión de proyectos, la ruta crítica es la secuencia de tareas que determina la duración mínima del proyecto. Si una tarea en la ruta crítica se retrasa, todo el proyecto se retrasa.",
+            "stakeholder": "Stakeholder es cualquier persona afectada o interesada en el proyecto (clientes, equipo, proveedores, gerencia, comunidad). Gestiona con matriz Poder/Interés y estrategia de comunicación personalizada.",
+            "etica ia": "Principios éticos: 1) Transparencia (informa uso de IA), 2) Privacidad (anonimiza datos), 3) No discriminación (revisa sesgos), 4) Supervisión humana (IA recomienda, humano decide), 5) Seguridad (protege información).",
+            "costo beneficio": "Análisis C-B incluye: Costos (inicial, recurrentes, ocultos), Beneficios (directos, indirectos, intangibles), ROI a 1/2/3 años, Punto de equilibrio, Payback period, Recomendación final.",
+            "eisenhower": "Matriz de Eisenhower clasifica tareas en: Urgente+Importante (hacer ya), Importante+No Urgente (programar), Urgente+No Importante (delegar), Ni Urgente+Ni Importante (eliminar).",
+            "sesgo ia": "Un sesgo en IA es una tendencia a discriminar basada en datos históricos sesgados. Ej: IA de contratación que rechaza CVs de mujeres porque el histórico era 90% hombres. Solución: Revisar outputs, diversificar datos, validar con humanos.",
+            
+            // Unidad 4
+            "stack tecnologico": "Tu stack es el conjunto integrado de herramientas: 1) Núcleo IA (ChatGPT/Claude/Gemini), 2) Gestión tareas (Notion/Asana), 3) Comunicación (Gmail+Gemini/Outlook+Copilot), 4) Automatización (Zapier/Make), 5) Análisis (Sheets/Excel+IA).",
+            "integraciones": "Integraciones poderosas: Gmail+ChatGPT (respuestas sin salir), Notion+IA (documentos automáticos), Slack+Claude (respuestas instantáneas), Zapier (conecta todo).",
+            "rutinas ia": "Rutinas diarias: 🌅 Mañana: IA resume correos, prioriza tareas, genera agenda. ☀️ Mediodía: Reporte avance, ajusta plan. 🌙 Tarde: Resumen día, prepara mañana, archiva documentos.",
+            "gtd ia": "GTD + IA: 1) INBOX: Todo a un lugar, 2) CAPTURA: Notas rápidas con IA, 3) CLARIFICACIÓN: IA clasifica y sugiere próxima acción, 4) ORGANIZACIÓN: Notion con proyectos/áreas, 5) REVISIÓN: IA genera reportes, 6) EJECUCIÓN: IA genera calendario óptimo.",
+            "futuro administrador": "Tendencias 2024-2026: 1) Agentes IA autónomos, 2) IA multimodal (voz+imagen+texto), 3) IA personalizada, 4) Automatización total de workflows, 5) Realidad aumentada + IA. Habilidades clave: Prompt engineering, gestión de agentes, análisis crítico, ética, aprendizaje continuo.",
+            "proyecto final": "Proyecto Final: Diseña solución IA para problema real de tu área. 5 partes: 1) Diagnóstico, 2) Solución (herramientas + flujo + prompts), 3) Implementación (prueba 1 semana), 4) Resultados (métricas antes/después + ROI), 5) Escalamiento. Formato: 8-12 páginas + evidencias.",
+            "certificacion": "Para certificar: Evaluaciones Unidades 1-3: 70% cada una, Evaluación Final: 70% (14/20), Proyecto Final: 70/100. Puntaje final: Evaluaciones 30% + Final 20% + Proyecto 50%. Certificado digital con QR de verificación.",
+            
+            // Respuestas generales
+            "hola": "👋 ¡Hola! Soy tu Prof. Virtual del Curso IA para Administradores. ¿En qué unidad necesitas ayuda? Puedo explicarte: fundamentos (U1), automatización (U2), toma de decisiones (U3) o integración (U4).",
+            "gracias": "¡Fue un placer ayudarte! 🤖 Recuerda: la práctica hace al maestro. ¡Sigue experimentando con tus prompts y flujos de trabajo! ¿Necesitas algo más?",
+            "actividad": "Cada unidad tiene una actividad práctica: U1: 3 prompts profesionales, U2: Diseño de flujo automatizado, U3: Análisis estratégico (FODA/Problema/Proyecto), U4: Proyecto final de transformación con IA. Entrega en PDF/Google Docs.",
+            "evaluacion": "Cada evaluación tiene 10 preguntas (U1-U3) o 20 (Final). Necesitas 70% para aprobar. Las preguntas cubren conceptos clave de cada unidad. Puedes revisar el contenido antes de intentar.",
+            "error": "🔧 Si tienes problemas: 1) Verifica que el prompt tenga contexto claro, 2) Revisa que los datos de entrada sean precisos, 3) Usa la regla de oro: IA recomienda, humano decide. ¿Puedes describir el error específico?",
+            "tiempo": "⏱️ El curso está diseñado para 4 semanas (1 unidad por semana). Cada unidad toma 3-5 horas: lecciones (2-3h) + evaluación (30min) + actividad práctica (1-2h). Flexibilidad total: estudia a tu ritmo."
+        };
+
+        function getBotResponse(userMessage) {
+            const msg = userMessage.toLowerCase().trim();
+            
+            // Búsqueda de palabras clave en la base de conocimiento
+            for (const [key, value] of Object.entries(courseKnowledge)) {
+                if (msg.includes(key)) {
+                    return value;
+                }
+            }
+            
+            // Respuestas por categorías
+            if (msg.includes('hola') || msg.includes('buenos') || msg.includes('saludo')) {
+                return courseKnowledge.hola;
+            }
+            if (msg.includes('adiós') || msg.includes('gracias') || msg.includes('hasta') || msg.includes('chau')) {
+                return courseKnowledge.gracias;
+            }
+            if (msg.includes('correo') || msg.includes('email')) {
+                return "📧 Para redactar correos con IA, usa esta estructura: [CONTEXTO: tu rol] + [TAREA: escribir correo] + [FORMATO: párrafos, bullet points] + [RESTRICCIONES: tono, longitud]. Ejemplo completo en la Lección 1.3 y 2.1.";
+            }
+            if (msg.includes('notion') || msg.includes('organizar')) {
+                return "📁 Para organizar prompts en Notion, crea esta estructura: 📁 Prompts IA Administración/ ├── 📁 Correos/ ├── 📁 Reportes/ └── 📁 Documentos/. Así tendrás todo accesible rápidamente.";
+            }
+            if (msg.includes('error') || msg.includes('no funciona') || msg.includes('problema')) {
+                return courseKnowledge.error;
+            }
+            if (msg.includes('tiempo') || msg.includes('cuánto') || msg.includes('duración') || msg.includes('semana')) {
+                return courseKnowledge.tiempo;
+            }
+            if (msg.includes('unidad 1') || msg.includes('fundamentos')) {
+                return "📖 Unidad 1: Fundamentos de IA. Temas: ¿Qué es IA?, tipos de IA, herramientas esenciales, cómo crear prompts efectivos, configuración de espacio de trabajo. Actividad: 3 prompts profesionales.";
+            }
+            if (msg.includes('unidad 2') || msg.includes('automatización') || msg.includes('correos') || msg.includes('flujos')) {
+                return "⚡ Unidad 2: Automatización. Temas: Redacción automática de correos, generación de documentos, análisis de datos conversacional, automatización de flujos con Zapier/Make. Actividad: Diseñar flujo automatizado.";
+            }
+            if (msg.includes('unidad 3') || msg.includes('decisiones') || msg.includes('proyectos') || msg.includes('ética')) {
+                return "🎯 Unidad 3: Toma de Decisiones. Temas: IA como consultor estratégico, gestión de proyectos con IA, resolución de problemas complejos, ética y responsabilidad en el uso de IA. Actividad: Análisis estratégico (FODA/Problema/Proyecto).";
+            }
+            if (msg.includes('unidad 4') || msg.includes('integración') || msg.includes('proyecto final') || msg.includes('futuro')) {
+                return "🚀 Unidad 4: Integración Total. Temas: Stack tecnológico personalizado, casos de uso avanzados, sistema personal de productividad con IA, futuro del administrador IA. Actividad: Proyecto final de transformación con IA.";
+            }
+            if (msg.includes('prompt') || msg.includes('instrucción') || msg.includes('hablar con ia')) {
+                return courseKnowledge.prompt + "<br><br>💡 Tip: Empieza simple y ve agregando detalles. La IA mejora con práctica.";
+            }
+            if (msg.includes('actividad') || msg.includes('entregable') || msg.includes('tarea')) {
+                return courseKnowledge.actividad;
+            }
+            if (msg.includes('evaluación') || msg.includes('examen') || msg.includes('preguntas') || msg.includes('aprobación')) {
+                return courseKnowledge.evaluacion;
+            }
+            if (msg.includes('certificado') || msg.includes('certificación') || msg.includes('aprobar curso')) {
+                return courseKnowledge.certificacion;
+            }
+            
+            // Respuesta por defecto
+            return "🤔 Esa es una buena pregunta. Para ayudarte mejor, indícame:<br><br>• ¿De qué <strong>unidad</strong> es tu duda? (1: Fundamentos, 2: Automatización, 3: Decisiones, 4: Integración)<br>• ¿Qué <strong>tema específico</strong> necesitas aclarar?<br><br>O revisa las lecciones de la unidad correspondiente. ¡Estoy aquí para guiarte! 🎯";
+        }
+
+        function handleMessage() {
+            const input = document.getElementById('user-input');
+            const val = input.value.trim();
+            if(!val) return;
+            
+            appendMsg(val, true);
+            input.value = '';
+
+            // Simular "pensando..."
+            setTimeout(() => {
+                const response = getBotResponse(val);
+                appendMsg(response);
+            }, 600);
+        }
+
+        // Permitir enviar con Enter
+        document.getElementById('user-input').addEventListener('keypress', (e) => { 
+            if (e.key === 'Enter') handleMessage(); 
+        });
+
+        // ===== IMPORTANTE: NO ABRIR CHAT AUTOMÁTICAMENTE =====
+        // Se eliminó el window.onload que abría el chat automáticamente
+        // El chat SOLO se abre cuando el usuario pulsa el botón flotante
+    </script>
+</body>
+</html>
